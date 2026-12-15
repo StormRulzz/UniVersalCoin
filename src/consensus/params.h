@@ -125,6 +125,17 @@ struct Params {
       */
     bool enforce_BIP94;
     bool fPowNoRetargeting;
+    /**
+     * UniVersalCoin: ASERT (aserti3-2d) per-block difficulty adjustment,
+     * anchored at the genesis block. Same algorithm Bitcoin Cash has
+     * enforced since November 2020. When false, Bitcoin's 2016-block
+     * retarget is used (only regtest, which disables retargeting anyway).
+     */
+    bool fASERT{false};
+    /** ASERT half-life in seconds: being this far behind/ahead of schedule halves/doubles the target. */
+    int64_t nASERTHalfLife{0};
+    /** UniVersalCoin: block subsidy before the first halving (in base units). */
+    int64_t nInitialSubsidy{50 * 100'000'000LL};
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
     std::chrono::seconds PowTargetSpacing() const

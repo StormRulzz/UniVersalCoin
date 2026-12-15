@@ -11,10 +11,29 @@
 #include <uint256.h>
 #include <util/check.h>
 
+#include <cassert>
+#include <cstdlib>
+
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)
 {
     assert(pindexLast != nullptr);
     unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
+
+
+    // UniVersalCoin: ASERT anchored at genesis (absolute formulation).
+    // As in BCHN, a genesis anchor uses its own timestamp as the reference time.
+    if (params.fASERT) {
+        const CBlockIndex* anchor = pindexLast->GetAncestor(0);
+        assert(anchor != nullptr);
+        if (pindexLast == anchor) return anchor->nBits; // block 1
+        const arith_uint256 powLimit = UintToArith256(params.powLimit);
+        arith_uint256 refTarget;
+        refTarget.SetCompact(anchor->nBits);
+        const int64_t nTimeDiff = pindexLast->GetBlockTime() - anchor->GetBlockTime();
+        const int64_t nHeightDiff = pindexLast->nHeight - anchor->nHeight;
+        return CalculateASERT(refTarget, params.nPowTargetSpacing, nTimeDiff, nHeightDiff,
+                              powLimit, params.nASERTHalfLife).GetCompact();
+    }
 
     // Only change once per difficulty adjustment interval
     if ((pindexLast->nHeight+1) % params.DifficultyAdjustmentInterval() != 0)
@@ -45,6 +64,92 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
     assert(pindexFirst);
 
     return CalculateNextWorkRequired(pindexLast, pindexFirst->GetBlockTime(), params);
+}
+
+// ASERT calculation, ported verbatim from Bitcoin Cash Node (src/pow.cpp). Clamps to powLimit.
+arith_uint256 CalculateASERT(const arith_uint256& refTarget,
+                             int64_t nPowTargetSpacing,
+                             int64_t nTimeDiff,
+                             int64_t nHeightDiff,
+                             const arith_uint256& powLimit,
+                             int64_t nHalfLife) noexcept {
+
+    // Input target must never be zero nor exceed powLimit.
+    assert(refTarget > 0 && refTarget <= powLimit);
+
+    // We need some leading zero bits in powLimit in order to have room to handle
+    // overflows easily. 32 leading zero bits is more than enough.
+    assert((powLimit >> 224) == 0);
+
+    // Height diff should NOT be negative.
+    assert(nHeightDiff >= 0);
+
+    // It will be helpful when reading what follows, to remember that
+    // nextTarget is adapted from anchor block target value.
+
+    // Ultimately, we want to approximate the following ASERT formula, using only integer (fixed-point) math:
+    //     new_target = old_target * 2^((blocks_time - IDEAL_BLOCK_TIME * (height_diff + 1)) / nHalfLife)
+
+    // First, we'll calculate the exponent:
+    assert( llabs(nTimeDiff - nPowTargetSpacing * nHeightDiff) < (1ll << (63 - 16)) );
+    const int64_t exponent = ((nTimeDiff - nPowTargetSpacing * (nHeightDiff + 1)) * 65536) / nHalfLife;
+
+    // Next, we use the 2^x = 2 * 2^(x-1) identity to shift our exponent into the [0, 1) interval.
+    // The truncated exponent tells us how many shifts we need to do
+    // Note1: This needs to be a right shift. Right shift rounds downward (floored division),
+    //        whereas integer division in C++ rounds towards zero (truncated division).
+    // Note2: This algorithm uses arithmetic shifts of negative numbers. This
+    //        is unpecified but very common behavior for C++ compilers before
+    //        C++20, and standard with C++20. We must check this behavior e.g.
+    //        using static_assert.
+    static_assert(int64_t(-1) >> 1 == int64_t(-1),
+                  "ASERT algorithm needs arithmetic shift support");
+
+    // Now we compute an approximated target * 2^(exponent/65536.0)
+
+    // First decompose exponent into 'integer' and 'fractional' parts:
+    int64_t shifts = exponent >> 16;
+    const auto frac = uint16_t(exponent);
+    assert(exponent == (shifts * 65536) + frac);
+
+    // multiply target by 65536 * 2^(fractional part)
+    // 2^x ~= (1 + 0.695502049*x + 0.2262698*x**2 + 0.0782318*x**3) for 0 <= x < 1
+    // Error versus actual 2^x is less than 0.013%.
+    const uint32_t factor = 65536 + ((
+        + 195766423245049ull * frac
+        + 971821376ull * frac * frac
+        + 5127ull * frac * frac * frac
+        + (1ull << 47)
+        ) >> 48);
+    // this is always < 2^241 since refTarget < 2^224
+    arith_uint256 nextTarget = refTarget * factor;
+
+    // multiply by 2^(integer part) / 65536
+    shifts -= 16;
+    if (shifts <= 0) {
+        nextTarget >>= -shifts;
+    } else {
+        // Detect overflow that would discard high bits
+        const auto nextTargetShifted = nextTarget << shifts;
+        if ((nextTargetShifted >> shifts) != nextTarget) {
+            // If we had wider integers, the final value of nextTarget would
+            // be >= 2^256 so it would have just ended up as powLimit anyway.
+            nextTarget = powLimit;
+        } else {
+            // Shifting produced no overflow, can assign value
+            nextTarget = nextTargetShifted;
+        }
+    }
+
+    if (nextTarget == 0) {
+        // 0 is not a valid target, but 1 is.
+        nextTarget = arith_uint256(1);
+    } else if (nextTarget > powLimit) {
+        nextTarget = powLimit;
+    }
+
+    // we return from only 1 place for copy elision
+    return nextTarget;
 }
 
 unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params& params)
@@ -89,6 +194,8 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
 bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t height, uint32_t old_nbits, uint32_t new_nbits)
 {
     if (params.fPowAllowMinDifficultyBlocks) return true;
+    // ASERT changes difficulty every block; the 2016-block transition bounds don't apply.
+    if (params.fASERT) return true;
 
     if (height % params.DifficultyAdjustmentInterval() == 0) {
         int64_t smallest_timespan = params.nPowTargetTimespan/4;

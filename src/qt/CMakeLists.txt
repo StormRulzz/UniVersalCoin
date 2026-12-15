@@ -305,3 +305,12 @@ else()
     -P ${PROJECT_SOURCE_DIR}/share/qt/translate.cmake
   )
 endif()
+
+# UniVersalCoin: user-facing binary names. Targets keep upstream names
+# (bitcoind, bitcoin-cli, ...) so merges from Bitcoin Core stay clean.
+foreach(_uvc_target IN ITEMS bitcoin bitcoind bitcoin-node bitcoin-cli bitcoin-tx bitcoin-util bitcoin-wallet bitcoin-chainstate bitcoin-qt bitcoin-gui)
+  if(TARGET ${_uvc_target})
+    string(REPLACE "bitcoin" "universalcoin" _uvc_name "${_uvc_target}")
+    set_target_properties(${_uvc_target} PROPERTIES OUTPUT_NAME "${_uvc_name}")
+  endif()
+endforeach()

@@ -242,7 +242,8 @@ public:
         consensus.MinBIP9WarningHeight = 0;
 
         // Proof of work: SHA-256d, 2-minute blocks, ASERT per-block difficulty (12-hour half-life).
-        consensus.powLimit = uint256{"00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
+        // Testnet: CPU-mineable minimum difficulty (~1M hashes per block).
+        consensus.powLimit = uint256{"00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
         consensus.nPowTargetSpacing = 2 * 60;
         consensus.nPowTargetTimespan = 2016 * consensus.nPowTargetSpacing; // only sets the version-bits window
         consensus.fPowAllowMinDifficultyBlocks = false;
@@ -288,9 +289,9 @@ public:
         m_assumed_chain_state_size = 1;
 
         // Genesis: unspendable OP_RETURN output, no premine.
-        genesis = CreateUVCGenesisBlock("UniVersalCoin testnet 15/Dec/2026", 1797329800, 270717793, 0x1d00ffff, 1, 750'000'000);
+        genesis = CreateUVCGenesisBlock("UniVersalCoin testnet 15/Dec/2026", 1797358700, 1099728, 0x1e0fffff, 1, 750'000'000);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256{"00000000fc75d051078ac8683a6fc8113f1c2e73cd7a4d58edb45ff333bf77ae"});
+        assert(consensus.hashGenesisBlock == uint256{"0000043421b4b13bb18a072c0a6766d9217a49aeeaba1fef409be50649cc2813"});
         assert(genesis.hashMerkleRoot == uint256{"0a406aaa56bd1f32b5370b2d24202e023e39a6bb9fe2eed559af860f57c381c7"});
 
         // Add DNS seeds / fixed seeds once seed nodes are running.
@@ -311,7 +312,7 @@ public:
         m_assumeutxo_data = {};
 
         chainTxData = ChainTxData{
-            .nTime    = 1797329800,
+            .nTime    = 1797358700,
             .tx_count = 1,
             .dTxRate  = 0.01,
         };

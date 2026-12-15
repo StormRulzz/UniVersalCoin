@@ -243,4 +243,30 @@ BOOST_AUTO_TEST_CASE(uvc_subsidy_schedule_test)
     BOOST_CHECK(total <= MAX_MONEY);
 }
 
+// UniVersalCoin: ASERT at the testnet's higher powLimit (< 2^236), checking the
+// relaxed overflow bound (powLimit < 2^239) behaves exactly.
+BOOST_AUTO_TEST_CASE(uvc_asert_high_powlimit_test)
+{
+    const arith_uint256 powLimit = UintToArith256(uint256{"00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"});
+    const int64_t spacing = 120, halfLife = 12 * 60 * 60;
+    arith_uint256 ref; ref.SetCompact(0x1e0fffff); // == powLimit rounded
+    // On schedule: unchanged.
+    BOOST_CHECK(CalculateASERT(ref, spacing, spacing * 101, 100, powLimit, halfLife) == ref);
+    // One half-life ahead: exactly half.
+    BOOST_CHECK(CalculateASERT(ref, spacing, spacing * 101 - halfLife, 100, powLimit, halfLife) == (ref >> 1));
+    // Ten half-lives ahead: exactly 1/1024.
+    BOOST_CHECK(CalculateASERT(ref, spacing, spacing * 101 - 10 * halfLife, 100, powLimit, halfLife) == (ref >> 10));
+    // Behind schedule at the limit: clamps to powLimit, never overflows.
+    BOOST_CHECK(CalculateASERT(ref, spacing, spacing * 101 + halfLife, 100, powLimit, halfLife) == powLimit);
+    BOOST_CHECK(CalculateASERT(ref, spacing, spacing * 101 + 300 * halfLife, 100, powLimit, halfLife) == powLimit);
+    // Fractional exponents on a max-size target: result stays within (ref/2, powLimit].
+    for (int64_t ahead = 1; ahead < halfLife; ahead += 977) {
+        const arith_uint256 t = CalculateASERT(ref, spacing, spacing * 101 - ahead, 100, powLimit, halfLife);
+        BOOST_CHECK(t < ref && t > (ref >> 1));
+    }
+    // Largest possible reference target with the largest fractional factor: no overflow.
+    const arith_uint256 t = CalculateASERT(powLimit, spacing, spacing * 101 + halfLife - 1, 100, powLimit, halfLife);
+    BOOST_CHECK(t == powLimit);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

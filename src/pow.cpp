@@ -79,7 +79,12 @@ arith_uint256 CalculateASERT(const arith_uint256& refTarget,
 
     // We need some leading zero bits in powLimit in order to have room to handle
     // overflows easily. 32 leading zero bits is more than enough.
-    assert((powLimit >> 224) == 0);
+    // UniVersalCoin: BCHN requires 32 leading zero bits. The real requirement is
+    // that refTarget * factor (factor < 2^17) cannot overflow 256 bits, i.e.
+    // powLimit < 2^239; left shifts below are overflow-checked separately.
+    // Relaxed so the CPU-mineable testnet (powLimit < 2^236) can use ASERT.
+    // Mainnet's powLimit (< 2^224) is unaffected.
+    assert((powLimit >> 239) == 0);
 
     // Height diff should NOT be negative.
     assert(nHeightDiff >= 0);

@@ -67,8 +67,10 @@ class NotificationsTest(BitcoinTestFramework):
             f"-alertnotify=echo %s >> \"{self.alertnotify_file}\"",
             f"-blocknotify=echo > \"{os.path.join(self.blocknotify_dir, '%s')}\"",
             f"-shutdownnotify=echo > \"{self.shutdownnotify_file}\"",
+            "-addresstype=bech32",
         ], [
             f"-walletnotify=echo %h_%b > {walletnotify_path}",
+            "-addresstype=bech32",
         ]]
         self.wallet_names = [self.default_wallet_name, self.wallet]
         super().setup_network()

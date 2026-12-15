@@ -1133,6 +1133,9 @@ RPCMethod abandontransaction();
 RPCMethod rescanblockchain();
 RPCMethod abortrescan();
 
+// auxpow
+RPCMethod getauxblock();
+
 std::span<const CRPCCommand> GetWalletRPCCommands()
 {
     static const CRPCCommand commands[]{
@@ -1197,6 +1200,9 @@ std::span<const CRPCCommand> GetWalletRPCCommands()
         {"wallet", &walletpassphrase},
         {"wallet", &walletpassphrasechange},
         {"wallet", &walletprocesspsbt},
+
+        /** Auxpow wallet functions */
+        {"mining", &getauxblock},
     };
     return commands;
 }

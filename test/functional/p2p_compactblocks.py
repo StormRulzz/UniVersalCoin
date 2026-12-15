@@ -148,6 +148,7 @@ class CompactBlocksTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.extra_args = [[
             "-acceptnonstdtxn=1",
+            "-addresstype=p2sh-segwit",
         ]]
         self.utxos = []
 

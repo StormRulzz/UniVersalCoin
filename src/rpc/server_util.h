@@ -14,6 +14,7 @@ class FeeRateEstimatorManager;
 class CConnman;
 class CTxMemPool;
 class ChainstateManager;
+class JSONRPCRequest;
 class PeerManager;
 class BanMan;
 namespace Consensus {
@@ -27,6 +28,7 @@ namespace interfaces {
 class Mining;
 } // namespace interfaces
 
+node::NodeContext& EnsureAnyNodeContext(const JSONRPCRequest& context);
 node::NodeContext& EnsureAnyNodeContext(const std::any& context);
 CTxMemPool& EnsureMemPool(const node::NodeContext& node);
 CTxMemPool& EnsureAnyMemPool(const std::any& context);

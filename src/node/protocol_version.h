@@ -9,7 +9,7 @@
  * network protocol versioning
  */
 
-inline constexpr int PROTOCOL_VERSION = 70017;
+inline constexpr int PROTOCOL_VERSION = 110017;
 
 //! initial proto version, to be increased after version/verack negotiation
 inline constexpr int INIT_PROTO_VERSION = 209;
@@ -20,22 +20,25 @@ inline constexpr int MIN_PEER_PROTO_VERSION = 31800;
 //! BIP 0031, pong message, is enabled for all versions AFTER this one
 inline constexpr int BIP0031_VERSION = 60000;
 
+//! Version when we switched to a size-based "headers" limit.
+static const int SIZE_HEADERS_LIMIT_VERSION = 110000;
+
 //! "sendheaders" message type and announcing blocks with headers starts with this version
-inline constexpr int SENDHEADERS_VERSION = 70012;
+inline constexpr int SENDHEADERS_VERSION = 110012;
 
 //! "feefilter" tells peers to filter invs to you by fee starts with this version
-inline constexpr int FEEFILTER_VERSION = 70013;
+inline constexpr int FEEFILTER_VERSION = 110013;
 
 //! short-id-based block download starts with this version
-inline constexpr int SHORT_IDS_BLOCKS_VERSION = 70014;
+inline constexpr int SHORT_IDS_BLOCKS_VERSION = 110014;
 
 //! not banning for invalid compact blocks starts with this version
-inline constexpr int INVALID_CB_NO_BAN_VERSION = 70015;
+inline constexpr int INVALID_CB_NO_BAN_VERSION = 110015;
 
 //! "wtxidrelay" message type for wtxid-based relay starts with this version
-inline constexpr int WTXID_RELAY_VERSION = 70016;
+inline constexpr int WTXID_RELAY_VERSION = 110016;
 
 //! "feature" message type for feature negotiation starts with this version
-inline constexpr int FEATURE_VERSION = 70017;
+inline constexpr int FEATURE_VERSION = 110017;
 
 #endif // BITCOIN_NODE_PROTOCOL_VERSION_H

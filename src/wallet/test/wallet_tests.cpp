@@ -497,6 +497,11 @@ void TestCoinsResult(ListCoinsTest& context, OutputType out_type, CAmount amount
 
 BOOST_FIXTURE_TEST_CASE(BasicOutputTypesTest, ListCoinsTest)
 {
+    /* With legacy as default address type (which is the default in Namecoin),
+       the output address type matching is disabled and all change is sent
+       to legacy addresses.  */
+    wallet->m_default_address_type = OutputType::BECH32M;
+
     std::map<OutputType, size_t> expected_coins_sizes;
     for (const auto& out_type : OUTPUT_TYPES) { expected_coins_sizes[out_type] = 0U; }
 

@@ -13,12 +13,18 @@ const std::array<VBDeploymentInfo,Consensus::MAX_VERSION_BITS_DEPLOYMENTS> Versi
         .name = "testdummy",
         .gbt_optional_rule = true,
     },
+    VBDeploymentInfo{
+        .name = "taproot",
+        .gbt_optional_rule = true,
+    },
 };
 
 std::string DeploymentName(Consensus::BuriedDeployment dep)
 {
     assert(ValidDeployment(dep));
     switch (dep) {
+    case Consensus::DEPLOYMENT_P2SH:
+        return "bip16";
     case Consensus::DEPLOYMENT_HEIGHTINCB:
         return "bip34";
     case Consensus::DEPLOYMENT_CLTV:

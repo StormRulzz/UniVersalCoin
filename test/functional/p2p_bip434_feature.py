@@ -19,9 +19,9 @@ from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal
 
 # Pre-BIP434 protocol version
-PRE_FEATURE_VERSION = 70016
+PRE_FEATURE_VERSION = 110016
 # Protocol version which enables BIP434 FEATURE negotiation
-FEATURE_VERSION = 70017
+FEATURE_VERSION = 110017
 # BIP434 wire-format limits
 MIN_FEATUREID_LENGTH = 4
 MAX_FEATUREID_LENGTH = 80

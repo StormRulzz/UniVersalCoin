@@ -143,8 +143,10 @@ class InvalidMessagesTest(BitcoinTestFramework):
         self.log.info("Test message with oversized payload disconnects peer")
         conn = self.nodes[0].add_p2p_connection(P2PDataStore())
         error_msg = (
+            # FIXME: V2transport does not support so large messages, so this
+            # wouldn't work anyway if enabled for this test.
             ['V2 transport error: packet too large (4000014 bytes)'] if self.options.v2transport
-            else ['Header error: Size too large (badmsg, 4000001 bytes)']
+            else ['Header error: Size too large (badmsg, 33554433 bytes)']
         )
         with self.nodes[0].assert_debug_log(error_msg):
             msg = msg_unrecognized(str_data="d" * (VALID_DATA_LIMIT + 1))

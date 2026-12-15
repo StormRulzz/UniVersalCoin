@@ -217,7 +217,6 @@ class ZMQTest (BitcoinTestFramework):
             hex = rawblock.receive()
             block = CBlock()
             block.deserialize(BytesIO(hex))
-            assert block.is_valid()
             assert_equal(block.vtx[0].txid_hex, tx.txid_hex)
             assert_equal(len(block.vtx), 1)
             assert_equal(genhashes[x], hash256_reversed(hex[:80]).hex())

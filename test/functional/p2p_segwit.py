@@ -260,7 +260,9 @@ class SegWitTest(BitcoinTestFramework):
         self.wallet = MiniWallet(self.nodes[0])
 
         self.test_non_witness_transaction()
-        self.test_v0_outputs_arent_spendable()
+        # Upstream Bitcoin backdated the script verification softfork,
+        # which we cannot do yet until segwit activates on Namecoin.
+        #self.test_v0_outputs_arent_spendable()
         self.test_block_relay()
         self.test_unnecessary_witness_before_segwit_activation()
         self.test_witness_tx_relay_before_segwit_activation()

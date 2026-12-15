@@ -19,6 +19,7 @@ add_library(bitcoin_wallet STATIC EXCLUDE_FROM_ALL
   migrate.cpp
   receive.cpp
   rpc/addresses.cpp
+  rpc/auxpow.cpp
   rpc/backup.cpp
   rpc/coins.cpp
   rpc/encrypt.cpp
@@ -39,6 +40,9 @@ target_link_libraries(bitcoin_wallet
   PRIVATE
     core_interface
     bitcoin_common
+    # FIXME: Get rid of this extra dependency linked in here compared
+    # to upstream (it is used for the auxpow miner).
+    bitcoin_node
     SQLite3::SQLite3
     univalue
     Boost::headers

@@ -83,9 +83,6 @@ class CBrokenBlock(CBlock):
         return super().serialize()
 
 
-DUPLICATE_COINBASE_SCRIPT_SIG = b'\x01\x78'  # Valid for block at height 120
-
-
 class FullBlockTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
@@ -113,12 +110,11 @@ class FullBlockTest(BitcoinTestFramework):
         self.block_heights[self.genesis_hash] = 0
         self.spendable_outputs = []
 
-        # Create a new block
-        b_dup_cb = self.next_block('dup_cb')
-        b_dup_cb.vtx[0].vin[0].scriptSig = DUPLICATE_COINBASE_SCRIPT_SIG
-        duplicate_tx = b_dup_cb.vtx[0]
-        b_dup_cb = self.update_block('dup_cb', [])
-        self.send_blocks([b_dup_cb])
+        # Activate P2SH at height 432.
+        blocks = []
+        for i in range(500):
+            blocks.append(self.next_block(10000 + i))
+        self.send_blocks(blocks)
 
         # Add gigantic boundary scripts that respect all other limits
         max_valid_script = CScript([b'\x01' * MAX_SCRIPT_ELEMENT_SIZE] * 19 + [b'\x01' * 62])
@@ -411,8 +407,7 @@ class FullBlockTest(BitcoinTestFramework):
         # b30 has a max-sized coinbase scriptSig.
         self.move_tip(23)
         b30 = self.next_block(30)
-        b30.vtx[0].vin[0].scriptSig = bytes(b30.vtx[0].vin[0].scriptSig)  # Convert CScript to raw bytes
-        b30.vtx[0].vin[0].scriptSig += b'\x00' * (100 - len(b30.vtx[0].vin[0].scriptSig))  # Fill with 0s
+        b30.vtx[0].vin[0].scriptSig = self.set_script_len (b30.vtx[0].vin[0].scriptSig, 100)
         assert_equal(len(b30.vtx[0].vin[0].scriptSig), 100)
         b30 = self.update_block(30, [])
         self.send_blocks([b30], True)
@@ -617,6 +612,7 @@ class FullBlockTest(BitcoinTestFramework):
         height = self.block_heights[self.tip.hash_int] + 1
         coinbase = create_coinbase(height, self.coinbase_pubkey)
         b44 = CBlock()
+        b44.set_base_version(4)
         b44.nTime = self.tip.nTime + 1
         b44.hashPrevBlock = self.tip.hash_int
         b44.nBits = REGTEST_N_BITS
@@ -633,6 +629,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with a non-coinbase as the first tx")
         non_coinbase = self.create_tx(out[15], 0, 1)
         b45 = CBlock()
+        b45.set_base_version(4)
         b45.nTime = self.tip.nTime + 1
         b45.hashPrevBlock = self.tip.hash_int
         b45.nBits = REGTEST_N_BITS
@@ -647,6 +644,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with no transactions")
         self.move_tip(44)
         b46 = CBlock()
+        b46.set_base_version(4)
         b46.nTime = b44.nTime + 1
         b46.hashPrevBlock = b44.hash_int
         b46.nBits = REGTEST_N_BITS
@@ -844,47 +842,12 @@ class FullBlockTest(BitcoinTestFramework):
         self.send_blocks([b60], True)
         self.save_spendable_output()
 
-        # Test BIP30 (reject duplicate)
-        #
-        # -> b39 (11) -> b42 (12) -> b43 (13) -> b53 (14) -> b55 (15) -> b57 (16) -> b60 ()
-        #                                                                                  \-> b61 ()
-        #
-        # Blocks are not allowed to contain a transaction whose id matches that of an earlier,
-        # not-fully-spent transaction in the same chain. To test, make identical coinbases;
-        # the second one should be rejected. See also CVE-2012-1909.
-        #
-        self.log.info("Reject a block with a transaction with a duplicate hash of a previous transaction (BIP30)")
-        self.move_tip(60)
-        b61 = self.next_block(61)
-        b61.vtx[0].nLockTime = 0
-        b61.vtx[0].vin[0].scriptSig = DUPLICATE_COINBASE_SCRIPT_SIG
-        b61 = self.update_block(61, [])
-        assert_equal(duplicate_tx.serialize(), b61.vtx[0].serialize())
-        # BIP30 is always checked on regtest, regardless of the BIP34 activation height
-        self.send_blocks([b61], success=False, reject_reason='bad-txns-BIP30', reconnect=True)
-
-        # Test BIP30 (allow duplicate if spent)
-        #
-        # -> b57 (16) -> b60 ()
-        #            \-> b_spend_dup_cb (b_dup_cb) -> b_dup_2 ()
-        #
-        self.move_tip(57)
-        self.next_block('spend_dup_cb')
-        tx = CTransaction()
-        tx.vin.append(CTxIn(COutPoint(duplicate_tx.txid_int, 0)))
-        tx.vout.append(CTxOut(0, CScript([OP_TRUE])))
-        self.sign_tx(tx, duplicate_tx)
-        b_spend_dup_cb = self.update_block('spend_dup_cb', [tx])
-
+        # Upstream Bitcoin tests BIP30 here.  We cannot do that, as BIP34 is
+        # already activated (due to activating segwit).  We still add a block
+        # 'dup_2', which is the upstream next block referenced in the
+        # following tests.
         b_dup_2 = self.next_block('dup_2')
-        b_dup_2.vtx[0].nLockTime = 0
-        b_dup_2.vtx[0].vin[0].scriptSig = DUPLICATE_COINBASE_SCRIPT_SIG
-        b_dup_2 = self.update_block('dup_2', [])
-        assert_equal(duplicate_tx.serialize(), b_dup_2.vtx[0].serialize())
-        assert_equal(self.nodes[0].gettxout(txid=duplicate_tx.txid_hex, n=0)['confirmations'], 119)
-        self.send_blocks([b_spend_dup_cb, b_dup_2], success=True)
-        # The duplicate has less confirmations
-        assert_equal(self.nodes[0].gettxout(txid=duplicate_tx.txid_hex, n=0)['confirmations'], 1)
+        self.send_blocks([b_dup_2], success=True)
 
         # Test tx.isFinal is properly rejected (not an exhaustive tx.isFinal test, that should be in data-driven transaction tests)
         #
@@ -1173,18 +1136,18 @@ class FullBlockTest(BitcoinTestFramework):
         standard_output_script = key_to_p2pk_script(self.coinbase_pubkey)
         self.move_tip(76)
         self.next_block(77)
-        tx77 = self.create_and_sign_transaction(out[24], 10 * COIN, standard_output_script)
+        tx77 = self.create_and_sign_transaction(out[24], 5 * COIN, standard_output_script)
         b77 = self.update_block(77, [tx77])
         self.send_blocks([b77], True)
         self.save_spendable_output()
 
         self.next_block(78)
-        tx78 = self.create_and_sign_transaction(tx77, 9 * COIN, standard_output_script)
+        tx78 = self.create_and_sign_transaction(tx77, 4 * COIN, standard_output_script)
         b78 = self.update_block(78, [tx78])
         self.send_blocks([b78], True)
 
         self.next_block(79)
-        tx79 = self.create_and_sign_transaction(tx78, 8 * COIN, standard_output_script)
+        tx79 = self.create_and_sign_transaction(tx78, 3 * COIN, standard_output_script)
         b79 = self.update_block(79, [tx79])
         self.send_blocks([b79], True)
 
@@ -1277,7 +1240,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.move_tip(88)
         self.log.info("Reject a block with an invalid block header version")
         b_v1 = self.next_block('b_v1', version=1)
-        self.send_blocks([b_v1], success=False, force_send=True, reject_reason='bad-version(0x00000001)', reconnect=True)
+        self.send_blocks([b_v1], success=False, force_send=True, reject_reason='bad-version(0x00010001)', reconnect=True)
 
         self.move_tip(87)
         b_cb34 = self.next_block('b_cb34')
@@ -1454,6 +1417,15 @@ class FullBlockTest(BitcoinTestFramework):
 
         if reconnect:
             self.reconnect_p2p(timeout=timeout)
+
+    def set_script_len(self, script, n):
+        """"Extends or shrinks the script to have length n."""
+
+        cur = len (script)
+        if cur >= n:
+            return script[:n]
+
+        return bytes (script) + b'\x00' * (n - cur)
 
 
 if __name__ == '__main__':

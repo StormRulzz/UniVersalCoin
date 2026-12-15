@@ -100,7 +100,12 @@ def create_block(hashprev=None, coinbase=None, *, ntime=None, height=None, versi
     block = CBlock()
     if tmpl is None:
         tmpl = {}
-    block.nVersion = version or tmpl.get('version') or VERSIONBITS_LAST_OLD_BLOCK_VERSION
+    if version:
+        block.set_base_version(version)
+    elif tmpl.get('version'):
+        block.nVersion = tmpl.get('version')
+    else:
+        block.set_base_version(VERSIONBITS_LAST_OLD_BLOCK_VERSION)
     block.nTime = ntime or tmpl.get('curtime') or int(time.time() + 600)
     block.hashPrevBlock = hashprev or int(tmpl['previousblockhash'], 0x10)
     if tmpl and tmpl.get('bits') is not None:

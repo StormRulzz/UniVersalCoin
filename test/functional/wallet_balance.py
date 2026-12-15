@@ -57,7 +57,7 @@ class WalletTest(BitcoinTestFramework):
         self.extra_args = [
             # Limit mempool clusters as a hack to have wallet txs rejected from the mempool.
             # Set walletrejectlongchains=0 so the wallet still creates the transactions.
-            ['-limitclustercount=3', '-walletrejectlongchains=0'],
+            ['-addresstype=bech32', '-limitclustercount=3', '-walletrejectlongchains=0'],
             [],
         ]
 

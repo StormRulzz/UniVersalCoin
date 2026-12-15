@@ -99,9 +99,9 @@ logger = logging.getLogger("TestFramework.p2p")
 # The minimum P2P version that this test framework supports
 MIN_P2P_VERSION_SUPPORTED = 60001
 # The P2P version that this test framework implements and sends in its `version` message
-# Version 70016 supports wtxid relay
-# Version 70017 supports feature
-P2P_VERSION = 70017
+# Version 110016 supports wtxid relay
+# Version 110017 supports feature
+P2P_VERSION = 110017
 # The services that this test framework offers in its `version` message
 P2P_SERVICES = NODE_NETWORK | NODE_WITNESS
 # The P2P user agent string that this test framework sends in its `version` message
@@ -589,7 +589,7 @@ class P2PInterface(P2PConnection):
         if not self.p2p_connected_to_node:
             self.send_version()
             self.reconnect = False
-        if message.nVersion >= 70016 and self.wtxidrelay:
+        if message.nVersion >= 110016 and self.wtxidrelay:
             self.send_without_ping(msg_wtxidrelay())
         if self.support_addrv2:
             self.send_without_ping(msg_sendaddrv2())

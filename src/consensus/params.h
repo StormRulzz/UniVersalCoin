@@ -134,6 +134,12 @@ struct Params {
     bool fASERT{false};
     /** ASERT half-life in seconds: being this far behind/ahead of schedule halves/doubles the target. */
     int64_t nASERTHalfLife{0};
+    /**
+     * Optional ASERT reference target (compact) for the blocks after genesis.
+     * 0 = use the genesis block's nBits. Lets mainnet start block 1 at an
+     * expected launch difficulty while the genesis block stays easy to mine.
+     */
+    uint32_t nASERTAnchorBits{0};
     /** UniVersalCoin: block subsidy before the first halving (in base units). */
     int64_t nInitialSubsidy{50 * 100'000'000LL};
     int64_t nPowTargetSpacing;

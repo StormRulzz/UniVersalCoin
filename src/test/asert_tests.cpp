@@ -269,4 +269,40 @@ BOOST_AUTO_TEST_CASE(uvc_asert_high_powlimit_test)
     BOOST_CHECK(t == powLimit);
 }
 
+// UniVersalCoin: an optional launch difficulty (nASERTAnchorBits) replaces the
+// genesis target as ASERT's reference; 0 keeps the genesis target.
+BOOST_AUTO_TEST_CASE(uvc_asert_anchor_bits_test)
+{
+    const auto chainParams = CreateChainParams(*m_node.args, ChainType::MAIN);
+    BOOST_CHECK_EQUAL(chainParams->GetConsensus().nASERTAnchorBits, 0U); // unset until launch is decided
+    Consensus::Params params{chainParams->GetConsensus()};
+    const arith_uint256 powLimit = UintToArith256(params.powLimit);
+
+    CBlockIndex genesis;
+    genesis.nHeight = 0;
+    genesis.nTime = 1'800'000'000;
+    genesis.nBits = powLimit.GetCompact();
+
+    // Launch difficulty 2^20 times the minimum.
+    const uint32_t launch_bits{arith_uint256(powLimit >> 20).GetCompact()};
+    params.nASERTAnchorBits = launch_bits;
+    arith_uint256 ref;
+    ref.SetCompact(launch_bits);
+
+    // Block 1 uses the launch difficulty, not the genesis one.
+    BOOST_CHECK_EQUAL(GetNextASERTWorkRequired(params, 0, genesis.GetBlockTime(), genesis), launch_bits);
+    // On schedule it stays there.
+    BOOST_CHECK_EQUAL(GetNextASERTWorkRequired(params, 500, genesis.GetBlockTime() + params.nPowTargetSpacing * 501, genesis), launch_bits);
+    // One half-life behind schedule: half the difficulty (twice the target).
+    BOOST_CHECK_EQUAL(GetNextASERTWorkRequired(params, 500, genesis.GetBlockTime() + params.nPowTargetSpacing * 501 + params.nASERTHalfLife, genesis),
+                      arith_uint256(ref << 1).GetCompact());
+    // Header sync follows the same rule.
+    BOOST_CHECK(PermittedASERTTransition(params, 0, genesis.GetBlockTime(), genesis, launch_bits));
+    BOOST_CHECK(!PermittedASERTTransition(params, 0, genesis.GetBlockTime(), genesis, genesis.nBits));
+
+    // Unset: genesis target as before.
+    params.nASERTAnchorBits = 0;
+    BOOST_CHECK_EQUAL(GetNextASERTWorkRequired(params, 0, genesis.GetBlockTime(), genesis), genesis.nBits);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -196,10 +196,11 @@ uint32_t GetNextASERTWorkRequired(const Consensus::Params& params, int64_t prev_
 {
     assert(params.fASERT);
     assert(prev_height >= anchor.nHeight);
-    if (prev_height == anchor.nHeight) return anchor.nBits; // first block after the anchor
+    const uint32_t anchor_bits{params.nASERTAnchorBits != 0 ? params.nASERTAnchorBits : anchor.nBits};
+    if (prev_height == anchor.nHeight) return anchor_bits; // first block after the anchor
     const arith_uint256 powLimit = UintToArith256(params.powLimit);
     arith_uint256 refTarget;
-    refTarget.SetCompact(anchor.nBits);
+    refTarget.SetCompact(anchor_bits);
     return CalculateASERT(refTarget, params.nPowTargetSpacing, prev_time - anchor.GetBlockTime(),
                           prev_height - anchor.nHeight, powLimit, params.nASERTHalfLife).GetCompact();
 }

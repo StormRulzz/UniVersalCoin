@@ -33,10 +33,10 @@ cmake -B build \
   -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_GUI=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF \
   -DBUILD_FUZZ_BINARY=OFF -DWITH_ZMQ=OFF -DENABLE_IPC=OFF
-cmake --build build -j"$JOBS" --target bitcoind bitcoin-cli bitcoin-wallet
+cmake --build build -j"$JOBS" --target bitcoind bitcoin-cli
 
 mkdir -p "$BIN"
-install -m 755 build/bin/universalcoind build/bin/universalcoin-cli build/bin/universalcoin-wallet "$BIN/"
+install -m 755 build/bin/universalcoind build/bin/universalcoin-cli "$BIN/"
 if ! grep -q 'HOME/.local/bin' "$HOME/.profile" 2>/dev/null; then
   echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.profile"
 fi

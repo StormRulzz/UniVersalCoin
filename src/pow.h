@@ -56,6 +56,10 @@ bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Par
  * Always returns true on networks where min difficulty blocks are allowed,
  * such as regtest/testnet.
  */
+/** UniVersalCoin: exact ASERT target for the block after (prev_height, prev_time), anchored at `anchor`. */
+uint32_t GetNextASERTWorkRequired(const Consensus::Params& params, int64_t prev_height, int64_t prev_time, const CBlockIndex& anchor);
+/** UniVersalCoin: under ASERT a header's nBits must equal the exact target computed from its parent. */
+bool PermittedASERTTransition(const Consensus::Params& params, int64_t prev_height, int64_t prev_time, const CBlockIndex& anchor, uint32_t new_nbits);
 bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t height, uint32_t old_nbits, uint32_t new_nbits);
 
 #endif // BITCOIN_POW_H

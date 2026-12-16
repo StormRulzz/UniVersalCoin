@@ -196,8 +196,14 @@ bool HeadersSyncState::ValidateAndProcessSingleHeader(const CPureBlockHeader& cu
     // work chain if they compress the work into as few blocks as possible,
     // so don't let anyone give a chain that would violate the difficulty
     // adjustment maximum.
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                m_last_header_received.nBits, current.nBits)) {
+    // UniVersalCoin: under ASERT every header's difficulty is fully determined
+    // by its parent, so check it exactly.
+    const bool difficulty_ok{m_consensus_params.fASERT ?
+        PermittedASERTTransition(m_consensus_params, m_current_height, m_last_header_received.nTime,
+                                 *Assert(m_chain_start.GetAncestor(0)), current.nBits) :
+        PermittedDifficultyTransition(m_consensus_params, next_height,
+                m_last_header_received.nBits, current.nBits)};
+    if (!difficulty_ok) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (presync phase)\n", m_id, next_height);
         return false;
     }
@@ -238,14 +244,21 @@ bool HeadersSyncState::ValidateAndStoreRedownloadedHeader(const CBlockHeader& he
 
     // Check that the difficulty adjustments are within our tolerance:
     uint32_t previous_nBits{0};
+    int64_t previous_time{0};
     if (!m_redownloaded_headers.empty()) {
         previous_nBits = m_redownloaded_headers.back().nBits;
+        previous_time = m_redownloaded_headers.back().nTime;
     } else {
         previous_nBits = m_chain_start.nBits;
+        previous_time = m_chain_start.GetBlockTime();
     }
 
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                previous_nBits, header.nBits)) {
+    const bool difficulty_ok{m_consensus_params.fASERT ?
+        PermittedASERTTransition(m_consensus_params, next_height - 1, previous_time,
+                                 *Assert(m_chain_start.GetAncestor(0)), header.nBits) :
+        PermittedDifficultyTransition(m_consensus_params, next_height,
+                previous_nBits, header.nBits)};
+    if (!difficulty_ok) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (redownload phase)\n", m_id, next_height);
         return false;
     }

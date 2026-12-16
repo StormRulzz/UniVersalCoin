@@ -12,6 +12,7 @@ add_executable(test_bitcoin
   argsman_tests.cpp
   arith_uint256_tests.cpp
   asert_tests.cpp
+  uvc_headerssync_tests.cpp
   auxpow_tests.cpp
   banman_tests.cpp
   base32_tests.cpp

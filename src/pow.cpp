@@ -25,14 +25,7 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
     if (params.fASERT) {
         const CBlockIndex* anchor = pindexLast->GetAncestor(0);
         assert(anchor != nullptr);
-        if (pindexLast == anchor) return anchor->nBits; // block 1
-        const arith_uint256 powLimit = UintToArith256(params.powLimit);
-        arith_uint256 refTarget;
-        refTarget.SetCompact(anchor->nBits);
-        const int64_t nTimeDiff = pindexLast->GetBlockTime() - anchor->GetBlockTime();
-        const int64_t nHeightDiff = pindexLast->nHeight - anchor->nHeight;
-        return CalculateASERT(refTarget, params.nPowTargetSpacing, nTimeDiff, nHeightDiff,
-                              powLimit, params.nASERTHalfLife).GetCompact();
+        return GetNextASERTWorkRequired(params, pindexLast->nHeight, pindexLast->GetBlockTime(), *anchor);
     }
 
     // Only change once per difficulty adjustment interval
@@ -196,10 +189,31 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
 
 // Check that on difficulty adjustments, the new difficulty does not increase
 // or decrease beyond the permitted limits.
+// UniVersalCoin: the exact ASERT target (compact) for the block after the
+// header at prev_height/prev_time, anchored at `anchor` (the genesis block).
+// Block validation and headers pre-sync both use this, so they always agree.
+uint32_t GetNextASERTWorkRequired(const Consensus::Params& params, int64_t prev_height, int64_t prev_time, const CBlockIndex& anchor)
+{
+    assert(params.fASERT);
+    assert(prev_height >= anchor.nHeight);
+    if (prev_height == anchor.nHeight) return anchor.nBits; // first block after the anchor
+    const arith_uint256 powLimit = UintToArith256(params.powLimit);
+    arith_uint256 refTarget;
+    refTarget.SetCompact(anchor.nBits);
+    return CalculateASERT(refTarget, params.nPowTargetSpacing, prev_time - anchor.GetBlockTime(),
+                          prev_height - anchor.nHeight, powLimit, params.nASERTHalfLife).GetCompact();
+}
+
+bool PermittedASERTTransition(const Consensus::Params& params, int64_t prev_height, int64_t prev_time, const CBlockIndex& anchor, uint32_t new_nbits)
+{
+    return new_nbits == GetNextASERTWorkRequired(params, prev_height, prev_time, anchor);
+}
+
 bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t height, uint32_t old_nbits, uint32_t new_nbits)
 {
     if (params.fPowAllowMinDifficultyBlocks) return true;
-    // ASERT changes difficulty every block; the 2016-block transition bounds don't apply.
+    // ASERT changes difficulty every block, so the 2016-block bounds don't apply.
+    // Header sync checks ASERT chains exactly with PermittedASERTTransition instead.
     if (params.fASERT) return true;
 
     if (height % params.DifficultyAdjustmentInterval() == 0) {

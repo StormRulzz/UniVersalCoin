@@ -13,7 +13,7 @@
     "mindiff_blocks": "no"
   },
   "net": {
-    "default_port": 38333,
+    "default_port": 39733,
     "magic": "a5df2dcb",
     "dns_seeds": [
     ]

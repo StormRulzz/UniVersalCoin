@@ -99,9 +99,7 @@ if [ ! -f "$CONF_DIR/universalcoin.conf" ]; then
 testnet=1
 listen=1
 server=1
-# RPC only from this machine (cookie auth, no passwords in files)
-rpcbind=127.0.0.1
-rpcallowip=127.0.0.1
+# RPC listens on localhost only by default (cookie auth, no passwords in files)
 # Seed node: relay, never mine, no wallet
 disablewallet=1
 maxconnections=125

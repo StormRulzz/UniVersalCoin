@@ -90,8 +90,9 @@ the scriptSig of the parent (Bitcoin) coinbase:
 fabe6d6d  <aux merkle root, 32 bytes>  <merkle size, 4 bytes LE>  <merkle nonce, 4 bytes LE>
 ```
 
-* **UVC as the only aux chain:** the root is the UVC `hash` with its bytes
-  reversed, the size is `1` and the nonce is `0`.
+* **UVC as the only aux chain:** the root is the 32 bytes of the UVC `hash`
+  in the order `createauxblock` prints them (the reverse of the block hash's
+  internal byte order, as in Namecoin); the size is `1` and the nonce is `0`.
 * **Several aux chains (for example Namecoin and UVC):** build the aux merkle
   tree the usual way. Each chain's slot is fixed by its chain ID and the
   merkle nonce, using the same slot rule as Namecoin. UVC's chain ID 21846

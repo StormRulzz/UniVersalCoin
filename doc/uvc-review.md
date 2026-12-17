@@ -1,6 +1,8 @@
 # UniVersalCoin: review guide
 
-This guide is for someone reviewing UniVersalCoin (UVC) before mainnet. It
+This guide is for someone reviewing UniVersalCoin (UVC). Mainnet launched on
+17 December 2026, before an external review; findings that need a consensus
+change would need a coordinated upgrade. It
 lists every change from Bitcoin Core v32.1, where each change lives, how it is
 tested, and the questions the maintainer most wants answered.
 
@@ -147,10 +149,10 @@ Tests:
 
 Genesis:
 
-- **Mainnet:** "UniVersalCoin 15/Dec/2026: fair launch, zero premine,
-  merged-mined", time 1797333001, nonce 1929131721, `0x1d00ffff`, hash
-  `00000000ddc3c5ad…69cf1`. This is a **placeholder**: it will be re-mined on
-  launch day with `contrib/genesis/make-genesis.py`.
+- **Mainnet** (launched 17 Dec 2026): "UniVersalCoin 17/Dec/2026 BTC 980495 513a8d8ae3d7a9273ea2fc0c563e7492da3e67b6e0b2", time 1797518433 (14:40 UTC),
+  nonce 248110280, `0x1d00ffff`, hash `0000000067e7a9e7…415c15e5`. The message
+  holds the hash of Bitcoin block 980495 (without leading zeros), so the chain
+  cannot have started before that block.
 - **Testnet:** "UniVersalCoin testnet 15/Dec/2026", time 1797358700, nonce
   1099728, `0x1e0fffff`, hash `0000043421b4…cc2813`.
 

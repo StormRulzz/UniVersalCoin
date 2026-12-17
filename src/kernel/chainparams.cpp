@@ -181,10 +181,12 @@ public:
         m_assumed_chain_state_size = 1;
 
         // Genesis: unspendable OP_RETURN output, no premine.
-        genesis = CreateUVCGenesisBlock("UniVersalCoin 15/Dec/2026: fair launch, zero premine, merged-mined", 1797333001, 1929131721, 0x1d00ffff, 1, 750'000'000);
+        // Mainnet launch, 17 Dec 2026. The message carries Bitcoin block 980495's hash
+        // (without its leading zeros) to prove the chain did not exist before it.
+        genesis = CreateUVCGenesisBlock("UniVersalCoin 17/Dec/2026 BTC 980495 513a8d8ae3d7a9273ea2fc0c563e7492da3e67b6e0b2", 1797518433, 248110280, 0x1d00ffff, 1, 750'000'000);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256{"00000000ddc3c5adf2f6cfabe7c2ba7ec47c2800ce96b992e2d0f16f29b69cf1"});
-        assert(genesis.hashMerkleRoot == uint256{"6be469c3cdcbb5bc9a1e46dad3d24d2cf1e555ad4953e0c69c97502ad68c1129"});
+        assert(consensus.hashGenesisBlock == uint256{"0000000067e7a9e7cf79bc0f2f8e47d667dcd514ca2dbfb3a1c4052b415c15e5"});
+        assert(genesis.hashMerkleRoot == uint256{"032c551832f7492d5fe9b319b9110b2699783875cfba6d0cef81844c73cf0ac4"});
 
         // Fixed seeds from contrib/seeds/nodes_main.txt; DNS seeds once a seeder runs.
         vSeeds.clear();

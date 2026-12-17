@@ -10,7 +10,8 @@
 	const SPACING = 120;              // 2-minute blocks
 	const HALVING = 1000000;          // blocks per halving
 	const INITIAL = new Decimal(7.5); // UVC per block at height 0
-	const MAX_SUPPLY = new Decimal("14999999.88");
+	const MAX_SUPPLY = new Decimal("15099999.88");
+	const PREMINE = new Decimal(100000); // mainnet block 1, time-locked until 2027-12-18
 
 	c.name = "UniVersalCoin";
 	c.ticker = "UVC";
@@ -44,7 +45,7 @@
 	c.targetBlockTimeSeconds = SPACING;
 	c.targetBlockTimeMinutes = SPACING / 60;
 	c.difficultyAdjustmentBlockCount = 1; // ASERT adjusts every block
-	c.maxSupplyByNetwork = { main: MAX_SUPPLY, test: MAX_SUPPLY, signet: MAX_SUPPLY, regtest: new Decimal(21000000) };
+	c.maxSupplyByNetwork = { main: MAX_SUPPLY, test: new Decimal("14999999.88"), signet: new Decimal("14999999.88"), regtest: new Decimal(21000000) };
 	c.halvingBlockIntervalsByNetwork = { main: HALVING, test: HALVING, signet: HALVING, regtest: 150 };
 
 	const regtestReward = c.blockRewardFunction;
@@ -56,7 +57,8 @@
 		if (halvings >= 64) return new Decimal(0);
 		// Same integer maths as the node: satoshis >> halvings.
 		const sats = BigInt(INITIAL.times(1e8).toFixed(0)) >> BigInt(halvings);
-		return new Decimal(sats.toString()).dividedBy(1e8);
+		const reward = new Decimal(sats.toString()).dividedBy(1e8);
+		return (chain == "main" && height == 1) ? reward.plus(PREMINE) : reward;
 	};
 
 	const genesisFile = path.join(__dirname, "uvc-genesis.json");

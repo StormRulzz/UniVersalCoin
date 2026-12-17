@@ -12,6 +12,7 @@
 #include <chain.h>
 #include <chainparams.h>
 #include <pow.h>
+#include <util/strencodings.h>
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
 #include <validation.h>
@@ -241,6 +242,30 @@ BOOST_AUTO_TEST_CASE(uvc_subsidy_schedule_test)
     }
     BOOST_CHECK_EQUAL(total, 1'499'999'988'000'000LL); // 14,999,999.88 UVC
     BOOST_CHECK(total <= MAX_MONEY);
+}
+
+// UniVersalCoin mainnet premine: 100,000 UVC on top of block 1's subsidy, paid to
+// the fixed time-locked P2WSH script. Total issuance stays within MAX_MONEY.
+BOOST_AUTO_TEST_CASE(uvc_premine_params_test)
+{
+    const auto chainParams = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const Consensus::Params& params = chainParams->GetConsensus();
+    BOOST_CHECK_EQUAL(params.nPremineHeight, 1);
+    BOOST_CHECK_EQUAL(params.nPremineAmount, 100'000 * COIN);
+    BOOST_CHECK_EQUAL(HexStr(params.premineScript), "002062590f93d0dd58e0d8946d362fd6d0c8de06345f4bfcc3020e49700cf575e40a");
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(1, params), 100'000 * COIN + 750'000'000);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(2, params), 750'000'000);
+    CAmount total{0};
+    for (int halving = 0; halving < 64; ++halving) {
+        total += GetBlockSubsidy(halving * params.nSubsidyHalvingInterval + 2, params) * params.nSubsidyHalvingInterval;
+    }
+    total += params.nPremineAmount;
+    BOOST_CHECK_EQUAL(total, 1'509'999'988'000'000LL); // 15,099,999.88 UVC
+    BOOST_CHECK(total <= MAX_MONEY);
+    // The other networks have no premine.
+    for (const auto chain : {ChainType::TESTNET, ChainType::REGTEST}) {
+        BOOST_CHECK_EQUAL(CreateChainParams(*m_node.args, chain)->GetConsensus().nPremineAmount, 0);
+    }
 }
 
 // UniVersalCoin: ASERT at the testnet's higher powLimit (< 2^236), checking the

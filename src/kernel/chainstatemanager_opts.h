@@ -21,7 +21,10 @@
 class CChainParams;
 class ValidationSignals;
 
-inline constexpr auto DEFAULT_MAX_TIP_AGE{24h};
+// UniVersalCoin: 30 days instead of Bitcoin's 24 hours. On a young chain with
+// little hashrate a day without blocks is normal; with 24 hours every node would
+// count itself as still downloading and refuse to hand out mining work.
+inline constexpr auto DEFAULT_MAX_TIP_AGE{30 * 24h};
 inline constexpr int32_t DEFAULT_PREVOUTFETCH_THREADS{8};
 
 namespace kernel {

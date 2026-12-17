@@ -409,6 +409,7 @@ BASE_SCRIPTS = [
 
     # auxpow tests
     'auxpow_mining.py',
+    'feature_uvc_premine.py',
     'auxpow_mining.py --segwit',
     'auxpow_invalidpow.py',
     'auxpow_zerohash.py',

@@ -3,7 +3,9 @@ UniVersalCoin (UVC)
 
 UniVersalCoin is a proof-of-work coin built on Bitcoin Core 32.1. It is
 merged-mined with Bitcoin, so Bitcoin miners can secure it at no extra cost.
-There is no premine and no coin sale.
+There is no coin sale. The founder holds a 100,000 UVC premine (0.66% of
+the total), paid in block 1 to a script that cannot be spent before
+18 December 2027.
 
 **Status:** testnet is live. Mainnet has not launched yet; its date will be
 announced in advance.
@@ -14,8 +16,8 @@ announced in advance.
 | Block time | 2 minutes |
 | Difficulty | ASERT, adjusts every block (12-hour half-life) |
 | Block reward | 7.5 UVC, halving every 1,000,000 blocks (about 3.8 years) |
-| Maximum supply | 14,999,999.88 UVC, no tail emission |
-| Premine | none; the genesis output is unspendable |
+| Maximum supply | 15,099,999.88 UVC: 14,999,999.88 mined + 100,000 premine; no tail emission |
+| Premine | 100,000 UVC in block 1 to a time-locked script (unspendable before 2027-12-18 00:00 UTC); the genesis output is unspendable |
 | Merged-mining chain ID | `0x5556` |
 | Addresses | `uvc1…` (mainnet), `tuvc1…` (testnet) |
 | Ports | P2P 9733 / RPC 9732 (testnet 19733 / 19732) |

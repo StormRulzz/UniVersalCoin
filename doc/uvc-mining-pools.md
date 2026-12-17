@@ -18,7 +18,7 @@ chain ID below.
 | Target block time | 120 seconds | 120 seconds |
 | Difficulty | ASERT, adjusts every block, 12-hour half-life | same |
 | Block reward | 7.5 UVC, halving every 1,000,000 blocks | same |
-| Maximum supply | 14,999,999.88 UVC, no tail emission | same |
+| Maximum supply | 15,099,999.88 UVC (incl. 100,000 premine in block 1), no tail emission | 14,999,999.88 UVC, no premine |
 | Coinbase maturity | 100 blocks (about 3 h 20 min) | 100 blocks |
 | P2P port | 9733 | 19733 |
 | RPC port | 9732 | 19732 |
@@ -26,7 +26,8 @@ chain ID below.
 | Base58 addresses | `U…` (P2PKH), `u…` (P2SH) | `v…` / `Q…` |
 | Parent chain | Bitcoin (any SHA-256d parent is valid) | any SHA-256d parent |
 
-Merged mining is active from block 1, and `fStrictChainId` is on: a parent
+Block 1 on mainnet carries the premine and is mined by the maintainer; pools
+start from block 2. Merged mining is active from block 1, and `fStrictChainId` is on: a parent
 block whose own version carries the UVC chain ID is rejected, so UVC cannot
 be its own parent.
 

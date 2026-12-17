@@ -122,6 +122,13 @@ public:
 
         // Supply: 7.5 UVC/block, halving every 1,000,000 blocks (~3.8 years), hard cap 14,999,999.88 UVC.
         consensus.nInitialSubsidy = 750'000'000;
+        // Premine: 100,000 UVC in block 1, locked until 2027-12-18 00:00 UTC (MTP).
+        // P2WSH of the witness script 76a914dde85bbd3a29e957c86e5fcbb1291dc2c9accbf188ad0400ab056db1
+        //   = wsh(and_v(v:pkh(<owner key>),after(1829088000))), owner key hash dde85bbd3a29e957c86e5fcbb1291dc2c9accbf1
+        //   (address uvc1qmh59h0f698540jrwtl9mz2gacty6ejl3zfzwx6).
+        consensus.nPremineHeight = 1;
+        consensus.nPremineAmount = 100'000 * COIN;
+        consensus.premineScript = ParseHex("002062590f93d0dd58e0d8946d362fd6d0c8de06345f4bfcc3020e49700cf575e40a");
         consensus.nSubsidyHalvingInterval = 1'000'000;
 
         // Every Bitcoin soft fork is enforced from the start (BIP34 from block 1, as genesis can't commit to its height).
@@ -180,13 +187,14 @@ public:
         m_assumed_blockchain_size = 1;
         m_assumed_chain_state_size = 1;
 
-        // Genesis: unspendable OP_RETURN output, no premine.
-        // Mainnet launch, 17 Dec 2026. The message carries Bitcoin block 980495's hash
-        // (without its leading zeros) to prove the chain did not exist before it.
-        genesis = CreateUVCGenesisBlock("UniVersalCoin 17/Dec/2026 BTC 980495 513a8d8ae3d7a9273ea2fc0c563e7492da3e67b6e0b2", 1797518433, 248110280, 0x1d00ffff, 1, 750'000'000);
+        // Genesis: its output is unspendable (OP_RETURN); the premine is paid in block 1 (above).
+        // Mainnet launch, 17 Dec 2026 (relaunched the same day with the premine).
+        // The message carries Bitcoin block 980541's hash (without its leading zeros)
+        // to prove the chain did not exist before it.
+        genesis = CreateUVCGenesisBlock("UniVersalCoin 17/Dec/2026 BTC 980541 1362e62b443fcf2bf87879943dd0c0cd3fe1f7d4f3ab5", 1797527434, 828128585, 0x1d00ffff, 1, 750'000'000);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256{"0000000067e7a9e7cf79bc0f2f8e47d667dcd514ca2dbfb3a1c4052b415c15e5"});
-        assert(genesis.hashMerkleRoot == uint256{"032c551832f7492d5fe9b319b9110b2699783875cfba6d0cef81844c73cf0ac4"});
+        assert(consensus.hashGenesisBlock == uint256{"00000000803e76b4d99ea7c7ae0b206a79b54e79cfd20629ed869f0a04bcbd31"});
+        assert(genesis.hashMerkleRoot == uint256{"a8c2a8f7df47c23e3760a959e87624937a368cf804820f22f45a5f058377b2e3"});
 
         // Fixed seeds from contrib/seeds/nodes_main.txt; DNS seeds once a seeder runs.
         vSeeds.clear();
@@ -290,7 +298,7 @@ public:
         m_assumed_blockchain_size = 1;
         m_assumed_chain_state_size = 1;
 
-        // Genesis: unspendable OP_RETURN output, no premine.
+        // Genesis: its output is unspendable (OP_RETURN); the premine is paid in block 1 (above).
         genesis = CreateUVCGenesisBlock("UniVersalCoin testnet 15/Dec/2026", 1797358700, 1099728, 0x1e0fffff, 1, 750'000'000);
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256{"0000043421b4b13bb18a072c0a6766d9217a49aeeaba1fef409be50649cc2813"});
@@ -607,6 +615,9 @@ public:
         consensus.nPowTargetSpacing = 10 * 60;
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.enforce_BIP94 = opts.enforce_bip94;
+        consensus.nPremineHeight = opts.premine_height;
+        consensus.nPremineAmount = opts.premine_amount;
+        consensus.premineScript = opts.premine_script;
         consensus.fPowNoRetargeting = true;
 
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;

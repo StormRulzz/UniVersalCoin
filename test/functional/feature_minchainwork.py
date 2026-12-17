@@ -33,7 +33,8 @@ class MinimumChainWorkTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         self.num_nodes = 3
 
-        self.extra_args = [[], ["-minimumchainwork=0x65"], ["-minimumchainwork=0x65"]]
+        # UniVersalCoin: the default -maxtipage is 30 days; this test relies on Bitcoin's 24 hours.
+        self.extra_args = [["-maxtipage=86400"], ["-minimumchainwork=0x65", "-maxtipage=86400"], ["-minimumchainwork=0x65", "-maxtipage=86400"]]
         self.node_min_work = [0, 101, 101]
 
     def setup_network(self):

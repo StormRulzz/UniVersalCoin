@@ -38,8 +38,9 @@ class P2PIBDTxRelayTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         self.num_nodes = 2
         self.extra_args = [
-            ["-minrelaytxfee={:.8f}".format(NORMAL_FEE_FILTER)],
-            ["-minrelaytxfee={:.8f}".format(NORMAL_FEE_FILTER)],
+            # UniVersalCoin: the default -maxtipage is 30 days; this test relies on Bitcoin's 24 hours.
+            ["-minrelaytxfee={:.8f}".format(NORMAL_FEE_FILTER), "-maxtipage=86400"],
+            ["-minrelaytxfee={:.8f}".format(NORMAL_FEE_FILTER), "-maxtipage=86400"],
         ]
 
     def run_test(self):

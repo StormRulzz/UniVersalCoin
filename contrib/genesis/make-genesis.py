@@ -9,7 +9,7 @@ one OP_RETURN output of 7.5 UVC, version 1), then grinds a nonce with grind.c.
     make-genesis.py --msg "UniVersalCoin <date>: <headline>" --time <unix time> --bits 1d00ffff
 
   Check an existing one without grinding:
-    make-genesis.py --msg "..." --time 1797518433 --bits 1d00ffff --nonce 248110280
+    make-genesis.py --msg "..." --time 1797527434 --bits 1d00ffff --nonce 828128585
 
 Prints the values and the two chainparams.cpp lines to paste in.
 """

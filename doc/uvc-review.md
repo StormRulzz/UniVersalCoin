@@ -119,8 +119,9 @@ Tests:
 | --- | --- |
 | Initial subsidy (`nInitialSubsidy`) | 750,000,000 (7.5 UVC) |
 | Halving interval | 1,000,000 blocks |
-| `MAX_MONEY` | 15,000,000 UVC |
-| Total ever issued | 1,499,999,988,000,000 units = 14,999,999.88 UVC |
+| `MAX_MONEY` | 15,100,000 UVC |
+| Premine (mainnet only) | 100,000 UVC in block 1 (`nPremineHeight`, `nPremineAmount`, `premineScript`) |
+| Total ever issued | 1,509,999,988,000,000 units = 15,099,999.88 UVC (14,999,999.88 mined + 100,000 premine) |
 | Genesis output | 7.5 UVC to `OP_RETURN`, unspendable (like Bitcoin's, it is never in the UTXO set) |
 
 - `GetBlockSubsidy` in `validation.cpp` uses `nInitialSubsidy >> halvings`,
@@ -130,6 +131,29 @@ Tests:
   1499999988000000, and `validation_tests` checks the subsidy limit. In the
   `tx_valid.json` vectors, two signed 21M-amount vectors were removed because
   they exceed `MAX_MONEY` and cannot be re-signed.
+
+### Premine
+
+Mainnet requires block 1's coinbase to contain an output of exactly 100,000 UVC
+to a fixed P2WSH script. The block's subsidy is raised by the same amount, so the
+miner of block 1 still receives the normal 7.5 UVC.
+
+- Witness script `76a914dde85bbd3a29e957c86e5fcbb1291dc2c9accbf188ad0400ab056db1`,
+  that is `wsh(and_v(v:pkh(K),after(1829088000)))`: the founder's key K (hash
+  `dde85bbd…cbf1`), spendable only once median time past exceeds
+  1829088000 (2027-12-18 00:00 UTC).
+- Code: `consensus/params.h` (`nPremineHeight`, `nPremineAmount`,
+  `premineScript`), `GetBlockSubsidy`, `ContextualCheckBlock` (`bad-cb-premine`),
+  and `node/miner.cpp`, which adds the output to locally built block templates.
+  Regtest can switch it on with the test-only `-uvcpremine=height:amount:script`.
+- Tests: `uvc_premine_params_test` (values, total issuance, no premine on other
+  networks) and `feature_uvc_premine.py`. The functional test checks that the block is
+  rejected when the output is missing, 1 unit short, sent to another script or
+  overpaid. It also checks that the miner includes the output and that the
+  wallet can spend it only after the lock time.
+- `getblocktemplate` reports `coinbasevalue` without the premine. External pool
+  software would therefore build an invalid block 1, which is harmless because
+  the maintainer mines block 1 before pools join.
 
 ## 4. Chain parameters (`src/kernel/chainparams.cpp`)
 
@@ -149,9 +173,9 @@ Tests:
 
 Genesis:
 
-- **Mainnet** (launched 17 Dec 2026): "UniVersalCoin 17/Dec/2026 BTC 980495 513a8d8ae3d7a9273ea2fc0c563e7492da3e67b6e0b2", time 1797518433 (14:40 UTC),
-  nonce 248110280, `0x1d00ffff`, hash `0000000067e7a9e7…415c15e5`. The message
-  holds the hash of Bitcoin block 980495 (without leading zeros), so the chain
+- **Mainnet** (launched 17 Dec 2026): "UniVersalCoin 17/Dec/2026 BTC 980541 1362e62b443fcf2bf87879943dd0c0cd3fe1f7d4f3ab5", time 1797527434 (17:10 UTC),
+  nonce 828128585, `0x1d00ffff`, hash `00000000803e76b4…04bcbd31`. The message
+  holds the hash of Bitcoin block 980541 (without leading zeros), so the chain
   cannot have started before that block.
 - **Testnet:** "UniVersalCoin testnet 15/Dec/2026", time 1797358700, nonce
   1099728, `0x1e0fffff`, hash `0000043421b4…cc2813`.
@@ -193,7 +217,19 @@ Every current soft fork is buried or always active, so nothing depends on
 this today. A future soft fork would need the code that builds block versions
 to be updated first. **Please confirm** this is acceptable for launch.
 
-## 7. Not consensus (rebranding)
+## 7. Mining on a quiet chain
+
+- `DEFAULT_MAX_TIP_AGE` is **30 days** instead of 24 hours
+  (`kernel/chainstatemanager_opts.h`). A node counts itself as "still
+  downloading" only when its tip is older than this. With 24 hours, a day without
+  blocks on a young chain would make every node refuse `createauxblock` and
+  `getblocktemplate`, and nobody could restart mining.
+- `createauxblock` calls `createNewBlock` with `cooldown=false`. With the
+  cooldown on, a node still catching up kept the RPC (and `cs_main`) waiting for
+  a new tip, which froze the node on regtest. Bitcoin Core's own documentation
+  recommends turning the cooldown off for chains with a single miner.
+
+## 8. Not consensus (rebranding)
 
 - Binaries `universalcoind`, `-cli`, `-tx`, `-util` and `-wallet`, plus
   `universalcoin` (the GUI). The CMake target names are unchanged.
@@ -228,7 +264,8 @@ Last full results:
 2. Is the relaxed ASERT overflow bound (`powLimit < 2^239`) safe for the
    testnet limit, and does it change nothing for mainnet?
 3. Is the issuance exactly as stated, with no path to more than
-   14,999,999.88 UVC?
+   15,099,999.88 UVC, and is the premine output really unspendable before
+   2027-12-18 00:00 UTC (median time past)?
 4. Is anything in the AuxPoW merge onto v32.1 different from Namecoin's
    behaviour, apart from the chain ID and parameters?
 5. Are there launch risks in sections 4 and 6 that should block mainnet?

@@ -157,6 +157,10 @@ public:
         DeploymentOptions dep_opts{};
         bool fastprune{false};
         bool enforce_bip94{false};
+        /** UniVersalCoin test-only premine: height, amount, output script. */
+        int premine_height{0};
+        int64_t premine_amount{0};
+        std::vector<unsigned char> premine_script{};
     };
 
     struct MainNetOptions {

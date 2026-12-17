@@ -192,6 +192,13 @@ std::unique_ptr<CBlockTemplate> BlockAssembler::CreateNewBlock()
     // Block subsidy + fees
     const CAmount block_reward{nFees + GetBlockSubsidy(nHeight, chainparams.GetConsensus())};
     coinbaseTx.vout[0].nValue = block_reward;
+    // UniVersalCoin: the premine block pays the premine to its fixed script; the miner keeps the rest.
+    const Consensus::Params& consensus{chainparams.GetConsensus()};
+    if (consensus.nPremineAmount > 0 && nHeight == consensus.nPremineHeight) {
+        coinbaseTx.vout[0].nValue -= consensus.nPremineAmount;
+        coinbaseTx.vout.emplace_back(consensus.nPremineAmount,
+                                     CScript(consensus.premineScript.begin(), consensus.premineScript.end()));
+    }
     coinbase_tx.block_reward_remaining = block_reward;
 
     // Start the coinbase scriptSig with the block height as required by BIP34.

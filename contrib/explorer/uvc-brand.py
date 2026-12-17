@@ -55,7 +55,7 @@ end = s.index('\t\tif (global.activeBlockchain == "main")', start)
 banner = (
     '\t\t+dismissableAlert("homepageWelcomeBannerDismissed")\n'
     '\t\t\th5 UniVersalCoin Explorer\n'
-    '\t\t\tspan.fw-light UVC is a merged-mined fork of Bitcoin Core: 2-minute blocks, ASERT difficulty, 15 million coin cap, zero premine. \n'
+    '\t\t\tspan.fw-light UVC is a merged-mined fork of Bitcoin Core: 2-minute blocks, ASERT difficulty, 15.1 million coin cap (100,000 UVC founder premine, locked until Dec 2027). \n'
     '\t\t\ta(href="https://github.com/StormRulzz/UniVersalCoin") Source code\n'
     '\t\t\tspan.fw-light . Explorer based on \n'
     '\t\t\ta(href="https://github.com/janoside/btc-rpc-explorer") btc-rpc-explorer\n'

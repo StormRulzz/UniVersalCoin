@@ -1893,6 +1893,10 @@ CAmount GetBlockSubsidy(int nHeight, const Consensus::Params& consensusParams)
     CAmount nSubsidy = consensusParams.nInitialSubsidy;
     // UniVersalCoin mainnet: 7.5 UVC, halved every 1,000,000 blocks (~3.8 years at 2-minute blocks).
     nSubsidy >>= halvings;
+    // UniVersalCoin: the premine is added to the subsidy of its one block.
+    if (consensusParams.nPremineAmount > 0 && nHeight == consensusParams.nPremineHeight) {
+        nSubsidy += consensusParams.nPremineAmount;
+    }
     return nSubsidy;
 }
 
@@ -4232,6 +4236,18 @@ static bool ContextualCheckBlock(const CBlock& block, BlockValidationState& stat
         if (block.vtx[0]->vin[0].scriptSig.size() < expect.size() ||
             !std::equal(expect.begin(), expect.end(), block.vtx[0]->vin[0].scriptSig.begin())) {
             return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-height", "block height mismatch in coinbase");
+        }
+    }
+
+    // UniVersalCoin: the premine block must pay the premine to its fixed script.
+    const Consensus::Params& consensus = chainman.GetConsensus();
+    if (consensus.nPremineAmount > 0 && nHeight == consensus.nPremineHeight) {
+        const CScript premine_script(consensus.premineScript.begin(), consensus.premineScript.end());
+        const auto& vout = block.vtx[0]->vout;
+        if (std::none_of(vout.begin(), vout.end(), [&](const CTxOut& out) {
+                return out.nValue == consensus.nPremineAmount && out.scriptPubKey == premine_script;
+            })) {
+            return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-premine", "premine output missing or wrong");
         }
     }
 

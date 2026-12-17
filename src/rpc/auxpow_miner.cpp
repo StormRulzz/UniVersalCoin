@@ -83,7 +83,10 @@ AuxpowMiner::getCurrentBlock (ChainstateManager& chainman, Mining& miner,
         node::BlockCreateOptions opt;
         opt.coinbase_output_script = scriptPubKey;
         std::unique_ptr<interfaces::BlockTemplate> newTemplate
-            = miner.createNewBlock (opt);
+            = miner.createNewBlock (opt, /*cooldown=*/false);
+        /* UniVersalCoin: no cooldown. Waiting for the tip here would hold this
+           RPC (and its locks) indefinitely on a chain with one occasional miner;
+           callers poll createauxblock anyway.  */
         if (newTemplate == nullptr)
           throw JSONRPCError (RPC_OUT_OF_MEMORY, "out of memory");
         blocks.push_back (std::make_unique<CBlock> (newTemplate->getBlock ()));

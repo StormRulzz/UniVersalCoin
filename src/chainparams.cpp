@@ -119,6 +119,18 @@ void ReadRegTestArgs(const ArgsManager& args, CChainParams::RegTestOptions& opti
 {
     if (auto value = args.GetBoolArg("-fastprune")) options.fastprune = *value;
     if (HasTestOption(args, "bip94")) options.enforce_bip94 = true;
+    if (const auto arg{args.GetArg("-uvcpremine")}) {
+        // height:amount_in_base_units:scripthex
+        const auto parts{SplitString(*arg, ':')};
+        const auto height{parts.size() == 3 ? ToIntegral<int>(parts[0]) : std::nullopt};
+        const auto amount{parts.size() == 3 ? ToIntegral<int64_t>(parts[1]) : std::nullopt};
+        if (!height || *height < 1 || !amount || *amount <= 0 || !IsHex(parts[2])) {
+            throw std::runtime_error(strprintf("Invalid -uvcpremine=%s (expected height:amount:scripthex)", *arg));
+        }
+        options.premine_height = *height;
+        options.premine_amount = *amount;
+        options.premine_script = ParseHex(parts[2]);
+    }
 
     HandleDeploymentArgs(args, options.dep_opts);
 }

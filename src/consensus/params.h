@@ -142,6 +142,12 @@ struct Params {
     uint32_t nASERTAnchorBits{0};
     /** UniVersalCoin: block subsidy before the first halving (in base units). */
     int64_t nInitialSubsidy{50 * 100'000'000LL};
+    /** UniVersalCoin: one-off premine. At nPremineHeight the coinbase must pay
+     *  exactly nPremineAmount to premineScript, on top of the normal subsidy.
+     *  nPremineAmount == 0 means no premine. */
+    int nPremineHeight{0};
+    int64_t nPremineAmount{0};
+    std::vector<unsigned char> premineScript;
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
     std::chrono::seconds PowTargetSpacing() const

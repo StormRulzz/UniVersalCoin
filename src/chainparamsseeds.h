@@ -11,6 +11,7 @@
  * Each line contains a BIP155 serialized (networkID, addr, port) tuple.
  */
 inline constexpr uint8_t chainparams_seed_main[]{
+    0x01,0x04,0x8d,0xe3,0xbd,0x23,0x26,0x05,
 };
 
 inline constexpr uint8_t chainparams_seed_signet[]{

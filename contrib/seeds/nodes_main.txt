@@ -1,1 +1,2 @@
-# UniVersalCoin mainnet seed nodes (add at launch)
+# UniVersalCoin mainnet seed nodes
+141.227.189.35:9733

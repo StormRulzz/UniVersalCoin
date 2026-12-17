@@ -186,9 +186,9 @@ public:
         assert(consensus.hashGenesisBlock == uint256{"00000000ddc3c5adf2f6cfabe7c2ba7ec47c2800ce96b992e2d0f16f29b69cf1"});
         assert(genesis.hashMerkleRoot == uint256{"6be469c3cdcbb5bc9a1e46dad3d24d2cf1e555ad4953e0c69c97502ad68c1129"});
 
-        // Add DNS seeds / fixed seeds once seed nodes are running.
+        // Fixed seeds from contrib/seeds/nodes_main.txt; DNS seeds once a seeder runs.
         vSeeds.clear();
-        vFixedSeeds.clear();
+        vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_main), std::end(chainparams_seed_main));
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,68);
         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,130);

@@ -1,79 +1,69 @@
-Bitcoin Core integration/staging tree
-=====================================
+UniVersalCoin (UVC)
+===================
 
-https://bitcoincore.org
+UniVersalCoin is a proof-of-work coin built on Bitcoin Core 32.1. It is
+merged-mined with Bitcoin, so Bitcoin miners can secure it at no extra cost.
+There is no premine and no coin sale.
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+**Status:** testnet is live. Mainnet has not launched yet; its date will be
+announced in advance.
 
-What is Bitcoin Core?
----------------------
+| | |
+| --- | --- |
+| Base | Bitcoin Core v32.1 + merged mining (AuxPoW, from Namecoin) |
+| Block time | 2 minutes |
+| Difficulty | ASERT, adjusts every block (12-hour half-life) |
+| Block reward | 7.5 UVC, halving every 1,000,000 blocks (about 3.8 years) |
+| Maximum supply | 14,999,999.88 UVC, no tail emission |
+| Premine | none; the genesis output is unspendable |
+| Merged-mining chain ID | `0x5556` |
+| Addresses | `uvc1…` (mainnet), `tuvc1…` (testnet) |
+| Ports | P2P 9733 / RPC 9732 (testnet 19733 / 19732) |
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+Links
+-----
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+- Testnet explorer: http://141.227.189.35/
+- Source downloads, signed: http://141.227.189.35/downloads/
+- Mining pools: [doc/uvc-mining-pools.md](doc/uvc-mining-pools.md)
+- Checking a release's signature: [contrib/release/README.md](contrib/release/README.md)
+  (key fingerprint `B55A 030A 094B 24EB 1F4B  FC21 F06E B7E6 9253 6FF7`)
+- What UVC changes compared with Bitcoin Core: [doc/uvc-review.md](doc/uvc-review.md)
 
-License
--------
+Run a node
+----------
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+On Ubuntu or WSL:
 
-Development Process
--------------------
+```
+git clone https://github.com/StormRulzz/UniVersalCoin.git
+cd UniVersalCoin
+bash contrib/desktop/build-desktop.sh
+```
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+This builds `universalcoind` (with wallet) and `universalcoin-cli`, and sets
+`~/.universalcoin/universalcoin.conf` to join the testnet. A full build also
+gives `universalcoin-tx`, `universalcoin-util` and `universalcoin-wallet`. For other systems, see `doc/build-*.md`; the steps are
+Bitcoin Core's.
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
-
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+Seed-node operators: `contrib/seed/seed-setup.sh` hardens a fresh Ubuntu server
+and `contrib/seed/build-node.sh` builds a wallet-free node for it.
 
 Testing
 -------
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+```
+ctest --test-dir build
+build/test/functional/test_runner.py
+```
 
-### Automated Testing
+All unit tests pass. Of the 302 functional test scripts, 277 pass and 22 are
+skipped because they cover features not built. The other 3 need IPv6 on the
+test machine.
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+License
+-------
 
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
-
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+MIT, as Bitcoin Core. See [COPYING](COPYING). UniVersalCoin builds on the work
+of the Bitcoin Core developers, the Namecoin developers (merged mining) and the
+Bitcoin Cash Node developers (ASERT).

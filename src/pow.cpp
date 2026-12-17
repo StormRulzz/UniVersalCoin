@@ -119,7 +119,8 @@ arith_uint256 CalculateASERT(const arith_uint256& refTarget,
         + 5127ull * frac * frac * frac
         + (1ull << 47)
         ) >> 48);
-    // this is always < 2^241 since refTarget < 2^224
+    // this is always < 2^256 since refTarget < 2^239 and factor < 2^17
+    // (BCHN: < 2^241 for its refTarget < 2^224)
     arith_uint256 nextTarget = refTarget * factor;
 
     // multiply by 2^(integer part) / 65536

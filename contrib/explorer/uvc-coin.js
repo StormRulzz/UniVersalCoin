@@ -36,7 +36,9 @@
 	c.historicalData = [];
 	c.exchangeRateData = null;
 	c.goldExchangeRateData = null;
-	c.utxoSetCheckpointsByNetwork = {};
+	// Supply starts at 0: the UVC genesis output is unspendable (Bitcoin's code assumes 50).
+	const zero = { height: 0, total_amount: "0" };
+	c.utxoSetCheckpointsByNetwork = { main: zero, test: zero, signet: zero };
 	c.coinSupplyCheckpointsByNetwork = { main: [0, new Decimal(0)], test: [0, new Decimal(0)], signet: [0, new Decimal(0)], regtest: [0, new Decimal(0)] };
 
 	c.targetBlockTimeSeconds = SPACING;

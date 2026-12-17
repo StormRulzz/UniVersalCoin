@@ -27,7 +27,7 @@ die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
 [ -f "$CONF" ] || die "$CONF not found - run seed-setup.sh first"
-for f in uvc-coin.js uvc-brand.py; do [ -f "$HERE/$f" ] || die "$HERE/$f missing"; done
+for f in uvc-coin.js uvc-brand.py img/uvc-testnet.svg; do [ -f "$HERE/$f" ] || die "$HERE/$f missing"; done
 cli() { sudo -u "$NODE_USER" /usr/local/bin/universalcoin-cli -conf="$CONF" -datadir="$DATA_DIR" "$@"; }
 
 if grep -q '^testnet=1' "$CONF"; then RPC_PORT=19732; NET=testnet; else RPC_PORT=9732; NET=mainnet; fi
@@ -117,10 +117,10 @@ BTCEXP_BITCOIND_HOST=127.0.0.1
 BTCEXP_BITCOIND_PORT=$RPC_PORT
 BTCEXP_BITCOIND_USER=explorer
 BTCEXP_BITCOIND_PASS=$RPC_PASS
-# No price lookups, no third-party address services, RPC browser limited
+# No price lookups or third-party address services; the node login is read-only
 BTCEXP_PRIVACY_MODE=true
 BTCEXP_NO_RATES=true
-BTCEXP_DEMO=true
+BTCEXP_DEMO=false
 BTCEXP_RPC_ALLOWALL=false
 BTCEXP_FILESYSTEM_CACHE_DIR=/var/cache/uvc-explorer
 NODE_ENV=production

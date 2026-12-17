@@ -28,6 +28,14 @@ common = [
     ('content="@BitcoinExplorer"', 'content=""'),
     ('content="BTC Explorer"', 'content="UVC Explorer"'),
 ]
+# Upstream site's link-preview tags (canonical URL, preview image, Twitter domain).
+meta_tags = [
+    ('\t\tlink(id="canonical" rel="canonical" href="https://bitcoinexplorer.org")\n', ""),
+    ('\t\tmeta(property="og:image" content="https://bitcoinexplorer.org/img/preview.png")\n', ""),
+    ('\t\tmeta(property="twitter:image:src" content=(metaImgUrl != undefined ? metaImgUrl : "https://bitcoinexplorer.org/img/preview.png"))\n', ""),
+    ('\t\tmeta(property="twitter:domain" content="bitcoinexplorer.org")\n', ""),
+]
+common = common + meta_tags
 edit("views/layout-iframe.pug", common)
 edit("views/layout.pug", common + [
     ("span.fw-light Bitcoin Explorer", "span.fw-light UniVersalCoin Explorer"),
@@ -69,6 +77,33 @@ edit("app/utils.js", [(
 edit("app.js", [(
     "var bitcoinCoreVersionRegex = /^.*\\/Satoshi\\:(.*)\\/.*$/;",
     "var bitcoinCoreVersionRegex = /^.*\\/(?:Satoshi|UniVersalCoin)\\:(.*)\\/.*$/;")])
+
+# Bitcoin Core 28+ returns "warnings" as a list; 3.4.0 expects a string.
+edit("views/node-details.pug", [(
+    "getblockchaininfo.warnings.trim().length > 0",
+    "[].concat(getblockchaininfo.warnings).join(' ').trim().length > 0")])
+
+# Drop the Bitcoin-only "Fun" tools (quotes, holidays, whitepaper, Bitcoin trivia).
+edit("app/config.js", [
+    # tools.pug expects five sections, so the slot is kept with a chain-neutral tool.
+    ('{name: "Fun", items: [8, 17, 19, 13]},', '{name: "More", items: [14]},'),
+    ("prioritizedToolIdsList: [0, 10, 11, 9, 3, 4, 16, 12, 2, 5, 15, 1, 6, 7, 13, 8],",
+     "prioritizedToolIdsList: [0, 10, 11, 9, 3, 4, 16, 12, 2, 5, 15, 1, 6, 7],"),
+])
+
+# UVC logo and icons in place of the Bitcoin ones.
+import shutil
+img = pathlib.Path(__file__).resolve().parent / "img"
+for net, src in (("mainnet", "mainnet"), ("testnet", "testnet"), ("signet", "testnet"), ("regtest", "testnet")):
+    d = root / "public/img" / f"network-{net}"
+    if not d.is_dir():
+        continue
+    for name in ("logo.svg", "coin-icon.svg", "icon.svg"):
+        shutil.copyfile(img / f"uvc-{src}.svg", d / name)
+    for name, size in (("favicon-16x16.png", 16), ("favicon-32x32.png", 32), ("apple-touch-icon.png", 180),
+                       ("android-chrome-192x192.png", 192), ("android-chrome-512x512.png", 512)):
+        shutil.copyfile(img / f"uvc-{src}-{size}.png", d / name)
+    shutil.copyfile(img / f"uvc-{src}.ico", d / "favicon.ico")
 
 # Empty mining-pool list for the UVC ticker (none known yet).
 (root / "public/txt/mining-pools-configs/UVC").mkdir(parents=True, exist_ok=True)

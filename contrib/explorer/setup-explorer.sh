@@ -27,7 +27,7 @@ die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
 [ -f "$CONF" ] || die "$CONF not found - run seed-setup.sh first"
-for f in uvc-coin.js uvc-brand.py img/uvc-testnet.svg; do [ -f "$HERE/$f" ] || die "$HERE/$f missing"; done
+for f in uvc-coin.js uvc-brand.py nginx-site.sh img/uvc-testnet.svg; do [ -f "$HERE/$f" ] || die "$HERE/$f missing"; done
 cli() { sudo -u "$NODE_USER" /usr/local/bin/universalcoin-cli -conf="$CONF" -datadir="$DATA_DIR" "$@"; }
 
 if grep -q '^testnet=1' "$CONF"; then RPC_PORT=19732; NET=testnet; else RPC_PORT=9732; NET=mainnet; fi
@@ -166,41 +166,21 @@ systemctl daemon-reload
 systemctl enable -q uvc-explorer
 systemctl restart uvc-explorer
 
-log "nginx on port 80"
-cat > /etc/nginx/conf.d/uvc-ratelimit.conf <<'EOF'
-limit_req_zone $binary_remote_addr zone=uvcexp:10m rate=10r/s;
-EOF
-cat > /etc/nginx/sites-available/uvc-explorer <<EOF
-server {
-    listen 80 default_server;
-    listen [::]:80 default_server;
-    server_name _;
-    server_tokens off;
-
-    location / {
-        limit_req zone=uvcexp burst=40 nodelay;
-        proxy_pass http://127.0.0.1:$LOCAL_PORT;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_read_timeout 60s;
-    }
-}
-EOF
-rm -f /etc/nginx/sites-enabled/default
-ln -sf /etc/nginx/sites-available/uvc-explorer /etc/nginx/sites-enabled/uvc-explorer
-nginx -t
-systemctl enable -q nginx
-systemctl reload nginx || systemctl restart nginx
-ufw allow 80/tcp comment 'UniVersalCoin explorer (HTTP)' >/dev/null
+log "nginx: explorer and /downloads/"
+bash "$HERE/nginx-site.sh"
 
 log "Waiting for the explorer"
 for _ in $(seq 1 45); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$LOCAL_PORT/ || true)"
   [ "$code" = 200 ] && break
   sleep 2
 done
 [ "${code:-}" = 200 ] || die "explorer not answering (HTTP ${code:-none}) - check: journalctl -u uvc-explorer -n 50"
 
-IP="$(hostname -I | awk '{print $1}')"
-log "Done. Explorer: http://$IP/"
+DOMAIN="$(cat /etc/uvc-explorer/domain 2>/dev/null || true)"
+if [ -n "$DOMAIN" ] && [ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
+  URL="https://$DOMAIN/"
+else
+  URL="http://$(hostname -I | awk '{print $1}')/"
+fi
+log "Done. Explorer: $URL  (source downloads: ${URL}downloads/)"

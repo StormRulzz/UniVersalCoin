@@ -16,7 +16,7 @@ log() { echo "[uvc-build] $*"; }
 log "Installing build dependencies (asks for your Ubuntu password)"
 sudo apt-get update -q
 sudo DEBIAN_FRONTEND=noninteractive apt-get -y -q install \
-  build-essential cmake pkgconf python3 libevent-dev libboost-dev libsqlite3-dev git
+  build-essential cmake pkgconf python3 libevent-dev libboost-dev libsqlite3-dev libssl-dev git
 
 if [ -d "$SRC/.git" ]; then
   log "Updating source"
@@ -42,17 +42,27 @@ if ! grep -q 'HOME/.local/bin' "$HOME/.profile" 2>/dev/null; then
 fi
 "$BIN/universalcoind" -version | head -1
 
-# Testnet config: connect straight to the public seed node.
+# Node config: mainnet by default (use -testnet for the test network);
+# each network connects straight to the public seed node.
 CONF="$HOME/.universalcoin/universalcoin.conf"
 mkdir -p "$HOME/.universalcoin"
 if [ ! -f "$CONF" ]; then
   cat > "$CONF" <<'EOF'
-testnet=1
 server=1
 fallbackfee=0.0001
+[main]
+addnode=141.227.189.35:9733
 [test]
 addnode=141.227.189.35:19733
 EOF
+elif grep -qx 'testnet=1' "$CONF"; then
+  # Older config from this script defaulted to testnet: switch it to mainnet.
+  cp "$CONF" "$CONF.bak-testnet"
+  sed -i '/^testnet=1$/d' "$CONF"
+  if ! grep -qx '\[main\]' "$CONF"; then
+    sed -i 's/^\[test\]$/[main]\naddnode=141.227.189.35:9733\n[test]/' "$CONF"
+  fi
+  log "Switched $CONF to mainnet (old copy: $CONF.bak-testnet)"
 fi
 log "Done. Close and reopen Ubuntu (or run: source ~/.profile), then:"
 log "  universalcoind -daemon"

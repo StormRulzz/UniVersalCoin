@@ -66,6 +66,7 @@ change from Bitcoin Core.
 | Circulating supply API | http://141.227.189.35/api/supply/circulating |
 | Max supply API | http://141.227.189.35/api/supply/max |
 | All figures (JSON) | http://141.227.189.35/api/supply/supply.json |
+| X (Twitter) | https://x.com/UniVersalCoinHQ |
 | Logo | `contrib/media/` in the repository: SVG and PNG at 64-1024 px (200x200 for CoinMarketCap) |
 
 ### How circulating supply is counted
@@ -82,9 +83,8 @@ Listing sites and exchanges will also ask for these, which UVC does not have yet
   looks temporary to reviewers).
 - **A project email address** on that domain (for example `contact@<domain>`),
   not a personal one.
-- **Community / social links**: at least one of an X (Twitter) account, a
-  Discord or Telegram group, a Reddit community, or a BitcoinTalk
-  announcement thread.
+- **More community links**: X is set up (@UniVersalCoinHQ); a Discord or
+  Telegram group, or a BitcoinTalk announcement thread, helps too.
 - **Merged-mining pools carrying UVC**, so the hash rate (and so the chain's
   security) is more than one CPU miner. Exchanges check this.
 - **Trading on at least one exchange tracked by the listing site** with real

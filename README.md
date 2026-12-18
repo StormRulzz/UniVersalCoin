@@ -29,6 +29,7 @@ Links
 
 - **Download the wallet app (Windows installer, Linux) and source, signed:**
   http://141.227.189.35/downloads/v1.2.0/
+- X: [@UniVersalCoinHQ](https://x.com/UniVersalCoinHQ)
 - Website: http://141.227.189.35/  ·  Explorer: http://141.227.189.35/explorer/
 - For exchanges and listing sites: [doc/uvc-exchange-integration.md](doc/uvc-exchange-integration.md), [doc/uvc-listing-info.md](doc/uvc-listing-info.md)
 - Mining pools: [doc/uvc-mining-pools.md](doc/uvc-mining-pools.md)

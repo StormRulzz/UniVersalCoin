@@ -3,8 +3,12 @@
 # Called by setup-explorer.sh and setup-https.sh; safe to run on its own:
 #   sudo bash contrib/explorer/nginx-site.sh
 #
-# - Explorer: proxied from 127.0.0.1:3002
-# - Source downloads: /downloads/ from /var/www/uvc-downloads (upload with scp as user uvc)
+# - Homepage: / from /var/www/uvc-site (copied from contrib/website); without
+#   it, / goes to the explorer
+# - Explorer: /explorer/, proxied from 127.0.0.1:3002; old explorer links
+#   (/block/..., /tx/...) redirect there
+# - Supply figures for listing sites: /api/supply/ from /var/www/uvc-supply
+# - Downloads: /downloads/ from /var/www/uvc-downloads (upload with scp as user uvc)
 # - HTTPS: used automatically once /etc/uvc-explorer/domain names a domain that has a
 #   Let's Encrypt certificate (see setup-https.sh); plain HTTP then redirects to it.
 set -euo pipefail
@@ -13,12 +17,21 @@ set -euo pipefail
 
 LOCAL_PORT=3002
 DOWNLOADS=/var/www/uvc-downloads
+SITE_DIR=/var/www/uvc-site
+SUPPLY=/var/www/uvc-supply
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACME=/var/www/letsencrypt
 DOMAIN="$(cat /etc/uvc-explorer/domain 2>/dev/null || true)"
 CERT_DIR="/etc/letsencrypt/live/$DOMAIN"
 
 install -d -m 755 -o uvc -g uvc "$DOWNLOADS"
 install -d -m 755 "$ACME"
+install -d -m 755 "$SUPPLY"
+if [ -f "$HERE/../website/index.html" ]; then
+  rm -rf "$SITE_DIR"
+  cp -r "$HERE/../website" "$SITE_DIR"
+  chmod -R a+rX "$SITE_DIR"
+fi
 
 cat > /etc/nginx/conf.d/uvc-ratelimit.conf <<'EOF'
 limit_req_zone $binary_remote_addr zone=uvcexp:10m rate=10r/s;
@@ -26,7 +39,23 @@ EOF
 
 locations() {
   cat <<EOF
-    location / {
+    location = / {
+        root $SITE_DIR;
+        try_files /index.html @explorer_home;
+    }
+    location @explorer_home { return 302 /explorer/; }
+    location /site/ { alias $SITE_DIR/; }
+
+    location /api/supply/ {
+        alias $SUPPLY/;
+        types { application/json json; }
+        default_type text/plain;
+    }
+
+    # Old explorer addresses (/block/..., /tx/...) moved under /explorer/.
+    location / { return 301 /explorer\$request_uri; }
+
+    location /explorer/ {
         limit_req zone=uvcexp burst=40 nodelay;
         proxy_pass http://127.0.0.1:$LOCAL_PORT;
         proxy_set_header Host \$host;

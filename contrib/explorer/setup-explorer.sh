@@ -120,6 +120,7 @@ umask 027
 cat > "$ENV_FILE" <<EOF
 BTCEXP_HOST=127.0.0.1
 BTCEXP_PORT=$LOCAL_PORT
+BTCEXP_BASEURL=/explorer/
 BTCEXP_BITCOIND_HOST=127.0.0.1
 BTCEXP_BITCOIND_PORT=$RPC_PORT
 BTCEXP_BITCOIND_USER=explorer
@@ -175,10 +176,11 @@ systemctl restart uvc-explorer
 
 log "nginx: explorer and /downloads/"
 bash "$HERE/nginx-site.sh"
+[ "$NETWORK" != main ] || bash "$HERE/setup-supply.sh"
 
 log "Waiting for the explorer"
 for _ in $(seq 1 45); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$LOCAL_PORT/ || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$LOCAL_PORT/explorer/ || true)"
   [ "$code" = 200 ] && break
   sleep 2
 done
@@ -190,4 +192,4 @@ if [ -n "$DOMAIN" ] && [ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; the
 else
   URL="http://$(hostname -I | awk '{print $1}')/"
 fi
-log "Done. Explorer: $URL  (source downloads: ${URL}downloads/)"
+log "Done. Homepage: $URL  Explorer: ${URL}explorer/  Downloads: ${URL}downloads/"

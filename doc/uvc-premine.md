@@ -11,6 +11,8 @@ a block 1 without exactly this output is invalid.
 | Lock | `after(1829088000)`: spendable once the chain's median time past is later than 2027-12-18 00:00 UTC |
 | Script | `wsh(and_v(v:pkh(KEY),after(1829088000)))`, witness script `76a914dde85bbd3a29e957c86e5fcbb1291dc2c9accbf188ad0400ab056db1` |
 | Output script | `002062590f93d0dd58e0d8946d362fd6d0c8de06345f4bfcc3020e49700cf575e40a` |
+| Premine address (P2WSH) | `uvc1qvfvsly7sm4vwpky5d5mzl4kser0qvdzlf07vxqswf9cqeat4us9qjettha` |
+| Paid in | mainnet block 1, mined 18 Dec 2026 |
 
 Anyone can check the output and its lock on the explorer, in block 1's coinbase.
 

@@ -50,6 +50,9 @@
 
 #include <QApplication>
 #include <QDebug>
+#include <QFile>
+#include <QPalette>
+#include <QStyleFactory>
 #include <QLatin1String>
 #include <QLibraryInfo>
 #include <QLocale>
@@ -205,8 +208,52 @@ BitcoinApplication::BitcoinApplication()
     setQuitOnLastWindowClosed(false);
 }
 
+//! UniVersalCoin dark theme: Fusion style, a dark palette and the
+//! stylesheet in res/styles/uvc-dark.qss. Start with -uvctheme=system to
+//! keep the platform's own look instead.
+static void ApplyUVCTheme(QApplication& app)
+{
+    if (gArgs.GetArg("-uvctheme", "dark") != "dark") return;
+    app.setStyle(QStyleFactory::create("Fusion"));
+
+    const QColor bg(0x10, 0x15, 0x1c), panel(0x16, 0x1c, 0x25), alt(0x1a, 0x21, 0x2c),
+                 button(0x1e, 0x27, 0x33), text(0xe6, 0xed, 0xf3), muted(0x5c, 0x66, 0x75),
+                 accent(0x3b, 0x82, 0xd6), link(0x5a, 0xa2, 0xff);
+    QPalette pal;
+    pal.setColor(QPalette::Window, bg);
+    pal.setColor(QPalette::WindowText, text);
+    pal.setColor(QPalette::Base, panel);
+    pal.setColor(QPalette::AlternateBase, alt);
+    pal.setColor(QPalette::ToolTipBase, button);
+    pal.setColor(QPalette::ToolTipText, text);
+    pal.setColor(QPalette::PlaceholderText, QColor(0x6b, 0x77, 0x87));
+    pal.setColor(QPalette::Text, text);
+    pal.setColor(QPalette::Button, button);
+    pal.setColor(QPalette::ButtonText, text);
+    pal.setColor(QPalette::BrightText, Qt::white);
+    pal.setColor(QPalette::Highlight, accent);
+    pal.setColor(QPalette::HighlightedText, Qt::white);
+    pal.setColor(QPalette::Link, link);
+    pal.setColor(QPalette::LinkVisited, link);
+    pal.setColor(QPalette::Light, QColor(0x2c, 0x37, 0x46));
+    pal.setColor(QPalette::Midlight, QColor(0x25, 0x30, 0x41));
+    pal.setColor(QPalette::Mid, QColor(0x22, 0x2b, 0x38));
+    pal.setColor(QPalette::Dark, QColor(0x0c, 0x11, 0x17));
+    pal.setColor(QPalette::Shadow, Qt::black);
+    for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
+        pal.setColor(QPalette::Disabled, role, muted);
+    }
+    app.setPalette(pal);
+
+    QFile qss(":/styles/uvc-dark");
+    if (qss.open(QFile::ReadOnly)) {
+        app.setStyleSheet(QString::fromUtf8(qss.readAll()));
+    }
+}
+
 void BitcoinApplication::setupPlatformStyle()
 {
+    ApplyUVCTheme(*this);
     // UI per-platform customization
     // This must be done inside the BitcoinApplication constructor, or after it, because
     // PlatformStyle::instantiate requires a QApplication
@@ -474,6 +521,7 @@ static void SetupUIArgs(ArgsManager& argsman)
     argsman.AddArg("-min", "Start minimized", ArgsManager::ALLOW_ANY, OptionsCategory::GUI);
     argsman.AddArg("-resetguisettings", "Reset all settings changed in the GUI", ArgsManager::ALLOW_ANY, OptionsCategory::GUI);
     argsman.AddArg("-splash", strprintf("Show splash screen on startup (default: %u)", DEFAULT_SPLASHSCREEN), ArgsManager::ALLOW_ANY, OptionsCategory::GUI);
+    argsman.AddArg("-uvctheme=<theme>", "Wallet app look: dark (UniVersalCoin dark theme) or system (platform default) (default: dark)", ArgsManager::ALLOW_ANY, OptionsCategory::GUI);
     argsman.AddArg("-uiplatform", strprintf("Select platform to customize UI for (one of windows, macosx, other; default: %s)", BitcoinGUI::DEFAULT_UIPLATFORM), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::GUI);
 }
 

@@ -56,6 +56,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QProgressDialog>
+#include <QPushButton>
 #include <QScreen>
 #include <QSettings>
 #include <QShortcut>
@@ -134,6 +135,10 @@ BitcoinGUI::BitcoinGUI(interfaces::Node& node, const PlatformStyle *_platformSty
     }
 
     modalOverlay = new ModalOverlay(enableWallet, this->centralWidget());
+    // Draw the overlay's warning icon in the theme's text colour.
+    if (auto* warning_icon = modalOverlay->findChild<QPushButton*>("warningIcon")) {
+        warning_icon->setIcon(platformStyle->SingleColorIcon(":/icons/warning"));
+    }
 
     // Accept D&D of URIs
     setAcceptDrops(true);

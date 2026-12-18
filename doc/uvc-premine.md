@@ -30,13 +30,18 @@ Run these in Ubuntu on the computer that has the `main` wallet:
    ```
    universalcoin-cli getaddressinfo uvc1qmh59h0f698540jrwtl9mz2gacty6ejl3zfzwx6
    ```
-   Note the last number of `hdkeypath` (for example `.../0/0` means `0`).
+   Note the last number of `hdkeypath` (for example `.../0/0` means `0`) and
+   the `hdmasterfingerprint` (8 hex characters). On mainnet the owner key is
+   `m/84h/0h/0h/0/0`, number `0`.
 2. Show the wallet's private descriptors. If the wallet is encrypted, unlock it
    first with `walletpassphrase`.
    ```
    universalcoin-cli listdescriptors true
    ```
-   Take the `wpkh(...)` entry with `"internal": false`. Its key looks like
+   Take the `wpkh(...)` entry with `"internal": false` whose key starts with
+   `[<hdmasterfingerprint from step 1>/...`. Encrypting a wallet adds a second
+   set of keys, so there may be more than one such entry; only the one with
+   the matching fingerprint is right. Its key looks like
    `[fingerprint/84h/0h/0h]xprv…/0/*`; replace `/0/*` with `/0/<number from step 1>`.
    This is a private key, so keep it off screenshots and out of chats.
 3. Build the descriptor `wsh(and_v(v:pkh(<key from step 2>),after(1829088000)))` and get its checksum:

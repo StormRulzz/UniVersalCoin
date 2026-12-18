@@ -27,7 +27,7 @@ set -euo pipefail
 NAME="${1:?usage: build-binaries.sh <release name> [commit]}"
 REF="${2:-main}"
 REPO="https://github.com/StormRulzz/UniVersalCoin.git"
-HOSTS=(x86_64-pc-linux-gnu x86_64-w64-mingw32)
+read -r -a HOSTS <<< "${UVC_HOSTS:-x86_64-pc-linux-gnu x86_64-w64-mingw32}"
 DEPENDS_OPTS=(NO_QT=1 NO_ZMQ=1 NO_USDT=1 NO_IPC=1)
 CACHE="${UVC_DEPENDS_CACHE:-$HOME/.cache/uvc-depends}"
 JOBS="$(nproc)"
@@ -73,9 +73,12 @@ for HOST in "${HOSTS[@]}"; do
     SOURCES_PATH="$CACHE/sources" BASE_CACHE="$CACHE/built"
 
   log "Building UniVersalCoin for $HOST with $JOBS cores"
+  # Linux: link the C++ runtime in, so only the system C library is needed.
+  case "$HOST" in *linux*) LDX="-static-libstdc++ -static-libgcc" ;; *) LDX= ;; esac
   cmake -S "$SRC" -B "$WORK/build-$HOST" --toolchain "$SRC/depends/$HOST/toolchain.cmake" \
     -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF \
-    -DWITH_ZMQ=OFF -DENABLE_IPC=OFF -DWITH_USDT=OFF -DREDUCE_EXPORTS=ON >/dev/null
+    -DWITH_ZMQ=OFF -DENABLE_IPC=OFF -DWITH_USDT=OFF -DREDUCE_EXPORTS=ON \
+    ${LDX:+-DCMAKE_EXE_LINKER_FLAGS="$LDX"} >/dev/null
   cmake --build "$WORK/build-$HOST" -j"$JOBS" \
     --target bitcoind bitcoin-cli bitcoin-tx bitcoin-wallet bitcoin-util
 
@@ -103,6 +106,10 @@ addnode=141.227.189.35:9733
 addnode=141.227.189.35:19733
 EOF
   printf 'UniVersalCoin %s for %s\ncommit %s (%s)\n%s\n' "$NAME" "$HOST" "$COMMIT" "$DATE" "$REPO" > "$D/COMMIT.txt"
+  if [ -z "$EXE" ]; then
+    GLIBC="$(objdump -T "$D/bin/universalcoind" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 | cut -d_ -f2)"
+    printf '\nNeeds Linux with glibc %s or newer (check with: ldd --version).\n' "$GLIBC" >> "$D/README-FIRST.txt"
+  fi
   if [ -n "$EXE" ]; then
     for f in "$D"/*.txt "$D"/*.md "$D"/*.conf; do sed -i 's/$/\r/' "$f"; done
   fi
@@ -114,10 +121,10 @@ mkdir -p "$OUT"
 log "Packing"
 ( cd "$WORK/pkg"
   L="universalcoin-$NAME-x86_64-linux-gnu"
-  tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
+  [ ! -d "$L" ] || tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
     -cf - "$L" | gzip -9n > "$OUT/$L.tar.gz"
   W="universalcoin-$NAME-win64"
-  find "$W" -print | LC_ALL=C sort | TZ=UTC zip -X -q -9 "$OUT/$W.zip" -@ )
+  [ ! -d "$W" ] || find "$W" -print | LC_ALL=C sort | TZ=UTC zip -X -q -9 "$OUT/$W.zip" -@ )
 git -C "$SRC" archive --format=tar.gz --prefix="universalcoin-$NAME/" -o "$OUT/universalcoin-$NAME.tar.gz" "$COMMIT"
 printf 'UniVersalCoin release %s\ncommit %s (%s)\n%s\n' "$NAME" "$COMMIT" "$DATE" "$REPO" > "$OUT/COMMIT.txt"
 ls -l "$OUT"

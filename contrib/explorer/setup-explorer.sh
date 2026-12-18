@@ -6,7 +6,10 @@
 # port 80 through nginx. Safe to run again: it reinstalls the explorer cleanly
 # and keeps the existing RPC login.
 #
-#   cd ~/UniVersalCoin && git pull && sudo bash contrib/explorer/setup-explorer.sh
+#   cd ~/UniVersalCoin && git pull && sudo bash contrib/explorer/setup-explorer.sh [main|test]
+#
+# main (default): the mainnet node from contrib/seed/add-mainnet.sh
+# test:           the testnet node from seed-setup.sh
 
 set -euo pipefail
 
@@ -17,8 +20,12 @@ PKG_DIR="$APP_DIR/node_modules/btc-rpc-explorer"
 ENV_DIR="/etc/uvc-explorer"
 ENV_FILE="$ENV_DIR/explorer.env"
 NODE_USER="universalcoin"
-CONF="/etc/universalcoin/universalcoin.conf"
-DATA_DIR="/var/lib/universalcoin"
+NETWORK="${1:-main}"
+case "$NETWORK" in
+  main) CONF="/etc/universalcoin/mainnet.conf"; DATA_DIR="/var/lib/universalcoin-main"; SERVICE="universalcoind-main" ;;
+  test) CONF="/etc/universalcoin/universalcoin.conf"; DATA_DIR="/var/lib/universalcoin"; SERVICE="universalcoind" ;;
+  *) printf 'usage: setup-explorer.sh [main|test]\n' >&2; exit 2 ;;
+esac
 LOCAL_PORT=3002
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -26,7 +33,7 @@ log() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
-[ -f "$CONF" ] || die "$CONF not found - run seed-setup.sh first"
+[ -f "$CONF" ] || die "$CONF not found - run seed-setup.sh (test) or contrib/seed/add-mainnet.sh (main) first"
 for f in uvc-coin.js uvc-brand.py nginx-site.sh img/uvc-testnet.svg; do [ -f "$HERE/$f" ] || die "$HERE/$f missing"; done
 cli() { sudo -u "$NODE_USER" /usr/local/bin/universalcoin-cli -conf="$CONF" -datadir="$DATA_DIR" "$@"; }
 
@@ -72,12 +79,12 @@ else
   sed -i "s/^rpcwhitelist=explorer:.*/rpcwhitelist=explorer:$WHITELIST/" "$CONF"
 fi
 
-if [ "$CONF_CHANGED" = 1 ] || ! systemctl is-active -q universalcoind; then
-  log "Restarting the node (txindex builds in the background)"
-  systemctl restart universalcoind
+if [ "$CONF_CHANGED" = 1 ] || ! systemctl is-active -q "$SERVICE"; then
+  log "Restarting $SERVICE (txindex builds in the background)"
+  systemctl restart "$SERVICE"
 fi
 for _ in $(seq 1 60); do cli getblockcount >/dev/null 2>&1 && break; sleep 2; done
-cli getblockcount >/dev/null 2>&1 || die "node RPC not answering - check: journalctl -u universalcoind -n 50"
+cli getblockcount >/dev/null 2>&1 || die "node RPC not answering - check: journalctl -u $SERVICE -n 50"
 echo "Node height: $(cli getblockcount)"
 
 log "Installing btc-rpc-explorer $EXPLORER_VERSION into $APP_DIR (clean install)"
@@ -133,7 +140,7 @@ log "systemd service: uvc-explorer"
 cat > /etc/systemd/system/uvc-explorer.service <<EOF
 [Unit]
 Description=UniVersalCoin block explorer
-After=network-online.target universalcoind.service
+After=network-online.target $SERVICE.service
 Wants=network-online.target
 
 [Service]

@@ -1,23 +1,28 @@
-Bitcoin Core
-=============
+UniVersalCoin Core
+==================
 
 Intro
 -----
-Bitcoin is a free open source peer-to-peer electronic cash system that is
-completely decentralized, without the need for a central server or trusted
-parties.  Users hold the crypto keys to their own money and transact directly
-with each other, with the help of a P2P network to check for double-spending.
-
+UniVersalCoin (UVC) is experimental open-source software based on Bitcoin
+Core. It has no promised value, is not an investment and is not offered for
+sale. Use it at your own risk. 100,000 UVC were created for the founder in
+block 1 and are locked until 18 December 2027.
 
 Setup
 -----
-Unpack the files into a directory and run bitcoin-qt.exe.
+Run universalcoin-qt.exe (the installer adds it to the Start menu as
+"UniVersalCoin Core"). On first start it asks where to keep the block chain
+and then connects to the network through the seed node 141.227.189.35:9733.
 
-Bitcoin Core is the original Bitcoin client and it builds the backbone of the network.
-However, it downloads and stores the entire history of Bitcoin transactions;
-depending on the speed of your computer and network connection, the synchronization
-process can take anywhere from a few hours to a day or more.
+Your wallet
+-----------
+Create a wallet from File > Create Wallet, and encrypt it from
+Settings > Encrypt Wallet. Back it up with File > Backup Wallet and keep the
+backup somewhere safe. Nobody can recover lost coins.
 
-See the bitcoin wiki at:
-  https://en.bitcoin.it/wiki/Main_Page
-for more help and information.
+Command-line programs are in the daemon folder (universalcoind.exe,
+universalcoin-cli.exe, universalcoin-tx.exe, universalcoin-wallet.exe).
+
+Source code, explorer and docs:
+  https://github.com/StormRulzz/UniVersalCoin
+  http://141.227.189.35/

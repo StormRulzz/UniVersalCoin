@@ -125,7 +125,7 @@ it to bitcoind as normal; the two submissions are independent.
 
 * Seed node: `141.227.189.35:19733` (add `testnet=1` and
   `addnode=141.227.189.35:19733` under `[test]`).
-* Explorer: http://141.227.189.35/
+* Explorer: http://141.227.189.35/explorer/
 * Testnet difficulty is low enough for a CPU, so a full round trip
   (`createauxblock` → parent block → `submitauxblock`) runs in seconds.
 

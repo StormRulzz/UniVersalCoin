@@ -29,7 +29,8 @@ Links
 
 - **Download the wallet app (Windows installer, Linux) and source, signed:**
   http://141.227.189.35/downloads/v1.2.0/
-- Explorer: http://141.227.189.35/
+- Website: http://141.227.189.35/  ·  Explorer: http://141.227.189.35/explorer/
+- For exchanges and listing sites: [doc/uvc-exchange-integration.md](doc/uvc-exchange-integration.md), [doc/uvc-listing-info.md](doc/uvc-listing-info.md)
 - Mining pools: [doc/uvc-mining-pools.md](doc/uvc-mining-pools.md)
 - Checking a release's signature: [contrib/release/README.md](contrib/release/README.md)
   (key fingerprint `B55A 030A 094B 24EB 1F4B  FC21 F06E B7E6 9253 6FF7`)

@@ -141,7 +141,13 @@ printf 'UniVersalCoin release %s\ncommit %s (%s)\n%s\n' "$NAME" "$COMMIT" "$DATE
 ls -l "$OUT"
 
 if [ -z "${UVC_NO_SIGN:-}" ]; then
-  log "Signing (gpg will ask for your key passphrase)"
+  log "Build finished - ready to sign"
+  # Wait for you here, so gpg's passphrase prompt doesn't time out while
+  # nobody is at the computer.
+  if [ -t 0 ]; then
+    printf '\a'
+    read -r -p "Press Enter when you are ready to type your signing key passphrase... " _
+  fi
   bash "$HERE/sign-release.sh" "$OUT"
 fi
 

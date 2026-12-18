@@ -7,8 +7,10 @@ There is no coin sale. The founder holds a 100,000 UVC premine (0.66% of
 the total), paid in block 1 to a script that cannot be spent before
 18 December 2027.
 
-**Status:** testnet is live. Mainnet has not launched yet; its date will be
-announced in advance.
+**Status:** mainnet has been live since 17 December 2026.
+
+UniVersalCoin is experimental open-source software. UVC has no promised value,
+is not an investment and is not offered for sale. Use it at your own risk.
 
 | | |
 | --- | --- |
@@ -25,8 +27,9 @@ announced in advance.
 Links
 -----
 
-- Testnet explorer: http://141.227.189.35/
-- Source downloads, signed: http://141.227.189.35/downloads/
+- **Download the wallet app (Windows installer, Linux) and source, signed:**
+  http://141.227.189.35/downloads/v1.2.0/
+- Explorer: http://141.227.189.35/
 - Mining pools: [doc/uvc-mining-pools.md](doc/uvc-mining-pools.md)
 - Checking a release's signature: [contrib/release/README.md](contrib/release/README.md)
   (key fingerprint `B55A 030A 094B 24EB 1F4B  FC21 F06E B7E6 9253 6FF7`)

@@ -77,12 +77,15 @@ for HOST in "${HOSTS[@]}"; do
     SOURCES_PATH="$CACHE/sources" BASE_CACHE="$CACHE/built"
 
   log "Building UniVersalCoin for $HOST with $JOBS cores"
+  # Qt remembers where its build tools were first made, which may have been an
+  # earlier (deleted) temporary folder, so always point it at this one.
   # Linux: link the C++ runtime in, so only the system C library is needed.
   case "$HOST" in *linux*) LDX="-static-libstdc++ -static-libgcc" ;; *) LDX= ;; esac
   cmake -S "$SRC" -B "$WORK/build-$HOST" --toolchain "$SRC/depends/$HOST/toolchain.cmake" \
     -DBUILD_GUI=$GUI -DBUILD_TESTS=OFF -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF \
     -DWITH_ZMQ=OFF -DENABLE_IPC=OFF -DWITH_USDT=OFF -DREDUCE_EXPORTS=ON \
-    ${LDX:+-DCMAKE_EXE_LINKER_FLAGS="$LDX"} >/dev/null
+    ${LDX:+-DCMAKE_EXE_LINKER_FLAGS="$LDX"} \
+    -DQT_HOST_PATH="$SRC/depends/$HOST/native" >/dev/null
   cmake --build "$WORK/build-$HOST" -j"$JOBS" \
     --target bitcoind bitcoin-cli bitcoin-tx bitcoin-wallet bitcoin-util $QT_TARGET
 

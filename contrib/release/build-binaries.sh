@@ -74,7 +74,7 @@ for HOST in "${HOSTS[@]}"; do
 
   log "Building UniVersalCoin for $HOST with $JOBS cores"
   cmake -S "$SRC" -B "$WORK/build-$HOST" --toolchain "$SRC/depends/$HOST/toolchain.cmake" \
-    -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF \
+    -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF \
     -DWITH_ZMQ=OFF -DENABLE_IPC=OFF -DWITH_USDT=OFF -DREDUCE_EXPORTS=ON >/dev/null
   cmake --build "$WORK/build-$HOST" -j"$JOBS" \
     --target bitcoind bitcoin-cli bitcoin-tx bitcoin-wallet bitcoin-util

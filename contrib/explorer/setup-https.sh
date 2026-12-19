@@ -9,6 +9,7 @@
 # Running this requests a free Let's Encrypt certificate, which means you
 # accept the Let's Encrypt Subscriber Agreement (letsencrypt.org/repository).
 # Certificates renew automatically.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 DOMAIN="${1:?usage: setup-https.sh <domain> [email]}"

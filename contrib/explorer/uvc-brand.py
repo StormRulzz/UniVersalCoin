@@ -5,7 +5,9 @@ Usage: uvc-brand.py <explorer package dir>
 Every replacement must match; anything missing stops the script, so a
 different explorer version is refused instead of half-patched.
 """
-import pathlib, sys
+import pathlib
+import shutil
+import sys
 
 root = pathlib.Path(sys.argv[1])
 if '"version": "3.4.0"' not in (root / "package.json").read_text():
@@ -92,7 +94,6 @@ edit("app/config.js", [
 ])
 
 # UVC logo and icons in place of the Bitcoin ones.
-import shutil
 img = pathlib.Path(__file__).resolve().parent / "img"
 for net, src in (("mainnet", "mainnet"), ("testnet", "testnet"), ("signet", "testnet"), ("regtest", "testnet")):
     d = root / "public/img" / f"network-{net}"

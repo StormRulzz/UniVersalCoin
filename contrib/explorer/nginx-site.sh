@@ -11,6 +11,7 @@
 # - Downloads: /downloads/ from /var/www/uvc-downloads (upload with scp as user uvc)
 # - HTTPS: used automatically once /etc/uvc-explorer/domain names a domain that has a
 #   Let's Encrypt certificate (see setup-https.sh); plain HTTP then redirects to it.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }

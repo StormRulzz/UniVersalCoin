@@ -10,6 +10,7 @@
 # both with your key (SHA256SUMS + SHA256SUMS.asc).
 # Output goes to your Windows Downloads\uvc-releases\<name> folder when run in
 # WSL, otherwise to ~/uvc-releases/<name>.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 NAME="${1:?usage: make-source-release.sh <release name> [commit]}"
@@ -44,4 +45,4 @@ echo
 echo "Release ready in: $OUT"
 echo "Upload it from PowerShell:"
 echo "  ssh uvc@141.227.189.35 mkdir -p /var/www/uvc-downloads/$NAME"
-echo "  scp \$HOME\\Downloads\\uvc-releases\\$NAME\\* uvc@141.227.189.35:/var/www/uvc-downloads/$NAME/"
+printf '%s\n' "  scp \$HOME\\Downloads\\uvc-releases\\$NAME\\* uvc@141.227.189.35:/var/www/uvc-downloads/$NAME/"

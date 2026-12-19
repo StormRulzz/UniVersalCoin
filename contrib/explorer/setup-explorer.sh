@@ -11,6 +11,7 @@
 # main (default): the mainnet node from contrib/seed/add-mainnet.sh
 # test:           the testnet node from seed-setup.sh
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 EXPLORER_VERSION="3.4.0"

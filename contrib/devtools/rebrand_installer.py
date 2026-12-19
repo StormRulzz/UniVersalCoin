@@ -1,9 +1,12 @@
-import pathlib, sys
+import pathlib
+import sys
 root = pathlib.Path(sys.argv[1])
 def edit(rel, pairs):
-    p = root / rel; s = p.read_text()
+    p = root / rel
+    s = p.read_text()
     for a, b in pairs:
-        if s.count(a) != 1: sys.exit(f"{rel}: expected one match: {a!r} ({s.count(a)})")
+        if s.count(a) != 1:
+            sys.exit(f"{rel}: expected one match: {a!r} ({s.count(a)})")
         s = s.replace(a, b)
     p.write_text(s)
 

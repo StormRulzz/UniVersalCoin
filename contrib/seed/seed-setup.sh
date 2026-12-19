@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # UniVersalCoin seed node setup for a fresh Ubuntu server (24.04 / 26.04).
 #
 # Use it either way:
@@ -15,6 +15,7 @@
 #     (the service starts once /usr/local/bin/universalcoind is installed)
 #
 # Seed nodes relay blocks and transactions only. They never mine.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 ADMIN_USER="uvc"

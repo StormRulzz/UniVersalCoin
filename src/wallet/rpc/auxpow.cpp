@@ -5,6 +5,7 @@
 #include <rpc/auxpow_miner.h>
 #include <rpc/util.h>
 #include <script/script.h>
+#include <util/check.h>
 #include <util/translation.h>
 #include <wallet/rpc/util.h>
 #include <wallet/wallet.h>
@@ -185,7 +186,7 @@ RPCMethod getauxblock()
     }
 
     /* Submit a block instead.  */
-    assert(request.params.size() == 2);
+    CHECK_NONFATAL(request.params.size() == 2);
     const std::string& hash = request.params[0].get_str();
 
     const bool fAccepted

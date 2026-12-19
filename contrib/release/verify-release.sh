@@ -5,6 +5,7 @@
 #
 # 1. The signature must be good and made by the key in contrib/release/release-key.asc.
 # 2. Every downloaded file listed in SHA256SUMS must match its checksum.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 DIR="${1:?usage: verify-release.sh <download folder>}"

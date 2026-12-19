@@ -49,7 +49,8 @@ bash contrib/desktop/build-desktop.sh
 ```
 
 This builds `universalcoind` (with wallet) and `universalcoin-cli`, and sets
-`~/.universalcoin/universalcoin.conf` to join the testnet. A full build also
+`~/.universalcoin/universalcoin.conf` to join mainnet through the seed node
+(start with `-testnet` for the test network). A full build also
 gives `universalcoin-tx`, `universalcoin-util` and `universalcoin-wallet`. For other systems, see `doc/build-*.md`; the steps are
 Bitcoin Core's.
 

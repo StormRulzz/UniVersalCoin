@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Build and install universalcoind on a seed node prepared by seed-setup.sh.
 # Run as the admin user (uvc), ideally inside tmux so a dropped SSH
 # connection doesn't stop the build:
@@ -8,6 +8,7 @@
 #   bash build-node.sh
 #
 # Re-run it any time to update the node to the latest code on main.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 REPO="https://github.com/StormRulzz/UniVersalCoin.git"

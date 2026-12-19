@@ -3,6 +3,7 @@
 # max, supply.json), refreshed every 10 minutes from the mainnet node.
 # Called by setup-explorer.sh for mainnet; safe to run on its own:
 #   sudo bash contrib/explorer/setup-supply.sh
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }

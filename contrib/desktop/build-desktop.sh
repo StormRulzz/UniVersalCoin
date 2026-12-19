@@ -1,10 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Build UniVersalCoin with the wallet on a desktop Linux or WSL (Ubuntu).
 #
 #   curl -fsSLO https://raw.githubusercontent.com/StormRulzz/UniVersalCoin/main/contrib/desktop/build-desktop.sh
 #   bash build-desktop.sh
 #
 # Re-run any time to update to the latest code on main.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 REPO="https://github.com/StormRulzz/UniVersalCoin.git"
@@ -38,6 +39,8 @@ cmake --build build -j"$JOBS" --target bitcoind bitcoin-cli
 mkdir -p "$BIN"
 install -m 755 build/bin/universalcoind build/bin/universalcoin-cli "$BIN/"
 if ! grep -q 'HOME/.local/bin' "$HOME/.profile" 2>/dev/null; then
+  # Written literally on purpose: expanded when .profile runs.
+  # shellcheck disable=SC2016
   echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.profile"
 fi
 "$BIN/universalcoind" -version | head -1

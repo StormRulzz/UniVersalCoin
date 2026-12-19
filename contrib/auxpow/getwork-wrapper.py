@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright (c) 2018 Daniel Kraft
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
@@ -83,7 +83,7 @@ class GetworkWrapper:
 
   def submitWork (self, data):
     key = self.keyForWork (data)
-    if not key in self.works:
+    if key not in self.works:
       print ('Error: stale / unknown work submitted')
       return False
     w = self.works[key]

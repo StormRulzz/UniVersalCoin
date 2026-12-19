@@ -12,7 +12,16 @@ simply rejected.
 Reads the node's RPC cookie from ~/.universalcoin (use --datadir to change),
 so it must run as the same user as the node. Ctrl+C stops it.
 """
-import argparse, base64, hashlib, json, os, struct, subprocess, sys, time, urllib.request
+import argparse
+import base64
+import hashlib
+import json
+import os
+import struct
+import subprocess
+import sys
+import time
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GRIND = os.path.join(HERE, "auxgrind")

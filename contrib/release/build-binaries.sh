@@ -24,6 +24,7 @@
 # WSL, otherwise to ~/uvc-releases/<name>.
 # For testing: UVC_SRC=<existing checkout> builds that instead of cloning,
 # and UVC_NO_SIGN=1 skips signing.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 NAME="${1:?usage: build-binaries.sh <release name> [commit]}"
@@ -68,7 +69,8 @@ SRC="$WORK/src"
 git -C "$SRC" checkout -q "$REF"
 COMMIT="$(git -C "$SRC" rev-parse HEAD)"
 DATE="$(git -C "$SRC" log -1 --format=%cs)"
-export SOURCE_DATE_EPOCH="$(git -C "$SRC" log -1 --format=%ct)"
+SOURCE_DATE_EPOCH="$(git -C "$SRC" log -1 --format=%ct)"
+export SOURCE_DATE_EPOCH
 
 mkdir -p "$CACHE/sources" "$CACHE/built"
 for HOST in "${HOSTS[@]}"; do
@@ -91,7 +93,7 @@ for HOST in "${HOSTS[@]}"; do
 
   case "$HOST" in
     *mingw32) PKG="universalcoin-$NAME-win64"; EXE=.exe; STRIP="$HOST-strip" ;;
-    *)        PKG="universalcoin-$NAME-x86_64-linux-gnu"; EXE=; STRIP=strip ;;
+    *)        PKG="universalcoin-$NAME-x86_64-linux-gnu"; EXE=; STRIP="strip" ;;
   esac
   D="$WORK/pkg/$PKG"
   mkdir -p "$D/bin"
@@ -155,4 +157,4 @@ echo
 echo "Release ready in: $OUT"
 echo "Upload it from PowerShell:"
 echo "  ssh uvc@141.227.189.35 mkdir -p /var/www/uvc-downloads/$NAME"
-echo "  scp \$HOME\\Downloads\\uvc-releases\\$NAME\\* uvc@141.227.189.35:/var/www/uvc-downloads/$NAME/"
+printf '%s\n' "  scp \$HOME\\Downloads\\uvc-releases\\$NAME\\* uvc@141.227.189.35:/var/www/uvc-downloads/$NAME/"

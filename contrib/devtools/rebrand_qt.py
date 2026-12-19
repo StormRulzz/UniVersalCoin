@@ -6,7 +6,9 @@ Only user-visible text, units, the payment URI scheme and the app's identity
 Code identifiers (BitcoinGUI, BitcoinUnits, ...) and the PSBT format name stay.
 Each replacement must match at least once, so a missed edit fails loudly.
 """
-import pathlib, re, sys
+import pathlib
+import re
+import sys
 
 root = pathlib.Path(sys.argv[1])
 qt = root / "src/qt"

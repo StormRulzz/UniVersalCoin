@@ -13,7 +13,12 @@ one OP_RETURN output of 7.5 UVC, version 1), then grinds a nonce with grind.c.
 
 Prints the values and the two chainparams.cpp lines to paste in.
 """
-import argparse, hashlib, os, struct, subprocess, sys
+import argparse
+import hashlib
+import os
+import struct
+import subprocess
+import sys
 
 REWARD = 750_000_000  # 7.5 UVC in satoshi-sized units
 

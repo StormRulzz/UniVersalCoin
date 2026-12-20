@@ -72,9 +72,15 @@ WHITELIST="getblock,getblockcount,getblockhash,getblockheader,getblockchaininfo,
 
 CONF_CHANGED=0
 grep -q '^txindex=1' "$CONF" || { printf '\ntxindex=1\n' >> "$CONF"; CONF_CHANGED=1; }
+SALT="$(openssl rand -hex 16)"
+HMAC="$(printf '%s' "$RPC_PASS" | openssl dgst -sha256 -hmac "$SALT" -r | cut -d' ' -f1)"
+if grep -q '^rpcauth=electrumx:' "$CONF"; then
+  # Always rewrite the login from the password ElectrumX will use, so the two
+  # can never drift apart (e.g. after an earlier run stopped half way).
+  sed -i "s|^rpcauth=electrumx:.*|rpcauth=electrumx:$SALT\$$HMAC|" "$CONF"
+  CONF_CHANGED=1
+fi
 if ! grep -q '^rpcauth=electrumx:' "$CONF"; then
-  SALT="$(openssl rand -hex 16)"
-  HMAC="$(printf '%s' "$RPC_PASS" | openssl dgst -sha256 -hmac "$SALT" -r | cut -d' ' -f1)"
   cat >> "$CONF" <<EOF
 
 # --- ElectrumX (added by setup-electrumx.sh) ---

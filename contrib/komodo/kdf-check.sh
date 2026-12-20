@@ -49,9 +49,19 @@ mkdir -p db
 ./kdf > kdf.log 2>&1 &
 KPID=$!
 trap 'kill $KPID 2>/dev/null; rm -rf "$WORK/db" "$WORK/MM2.json"' EXIT
-for _ in $(seq 1 30); do curl -s 127.0.0.1:7783 >/dev/null && break; sleep 1; done
+UP=0
+for _ in $(seq 1 30); do
+  kill -0 $KPID 2>/dev/null || break
+  curl -s -o /dev/null 127.0.0.1:7783 && { UP=1; break; }
+  sleep 1
+done
+if [ "$UP" != 1 ]; then
+  echo "KDF did not start. Last lines of its log:" >&2
+  tail -n 30 kdf.log >&2
+  exit 1
+fi
 
-rpc() { curl -s --url http://127.0.0.1:7783 --data "$1"; echo; }
+rpc() { curl -s --url http://127.0.0.1:7783 --data "$1" || echo "(no answer from KDF - see $WORK/kdf.log)"; echo; }
 echo "==> Enable UVC through both ElectrumX servers (SSL)"
 rpc "{\"userpass\":\"$RPCPASS\",\"method\":\"electrum\",\"coin\":\"UVC\",\"servers\":[{\"url\":\"electrum1.universalcoin.org.uk:50002\",\"protocol\":\"SSL\"},{\"url\":\"electrum2.universalcoin.org.uk:50012\",\"protocol\":\"SSL\"}]}"
 echo "==> Balance of the throwaway address"

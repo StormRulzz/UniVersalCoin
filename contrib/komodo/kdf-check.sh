@@ -43,7 +43,7 @@ PY
 RPCPASS="$(openssl rand -hex 16)Aa1!"
 SEED="$(openssl rand -hex 32)"          # throwaway test wallet, deleted afterwards
 cat > MM2.json <<JSON
-{"gui":"uvc-check","netid":8762,"rpc_password":"$RPCPASS","passphrase":"$SEED","dbdir":"$WORK/db","rpcport":7783,"i_am_seed":false,"disable_p2p":true}
+{"gui":"uvc-check","netid":6133,"rpc_password":"$RPCPASS","passphrase":"$SEED","dbdir":"$WORK/db","rpcport":7783,"i_am_seed":false,"disable_p2p":true}
 JSON
 mkdir -p db
 ./kdf > kdf.log 2>&1 &

@@ -57,16 +57,16 @@ change from Bitcoin Core.
 
 | Field | Answer |
 | --- | --- |
-| Website | http://141.227.189.35/ (domain to follow) |
-| Block explorer | http://141.227.189.35/explorer/ |
+| Website | https://universalcoin.org.uk/ |
+| Block explorer | https://universalcoin.org.uk/explorer/ |
 | Source code | https://github.com/StormRulzz/UniVersalCoin |
-| Downloads (signed) | http://141.227.189.35/downloads/ |
+| Downloads (signed) | https://universalcoin.org.uk/downloads/ |
 | Technical documentation / "whitepaper" | https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-review.md |
 | Premine details | https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-premine.md |
-| Total supply API | http://141.227.189.35/api/supply/total |
-| Circulating supply API | http://141.227.189.35/api/supply/circulating |
-| Max supply API | http://141.227.189.35/api/supply/max |
-| All figures (JSON) | http://141.227.189.35/api/supply/supply.json |
+| Total supply API | https://universalcoin.org.uk/api/supply/total |
+| Circulating supply API | https://universalcoin.org.uk/api/supply/circulating |
+| Max supply API | https://universalcoin.org.uk/api/supply/max |
+| All figures (JSON) | https://universalcoin.org.uk/api/supply/supply.json |
 | X (Twitter) | https://x.com/UniVersalCoinHQ |
 | Logo | `contrib/media/` in the repository: SVG and PNG at 64-1024 px (200x200 for CoinMarketCap) |
 
@@ -80,10 +80,8 @@ every 10 minutes and can be checked by anyone with `gettxoutsetinfo`.
 
 Listing sites and exchanges will also ask for these, which UVC does not have yet:
 
-- **Domain with HTTPS** for the website, explorer and APIs (the IP address
-  looks temporary to reviewers).
-- **A project email address** on that domain (for example `contact@<domain>`),
-  not a personal one.
+- **A project email address** on universalcoin.org.uk (for example
+  `contact@universalcoin.org.uk`), not a personal one.
 - **More community links**: X is set up (@UniVersalCoinHQ); a Discord or
   Telegram group, or a BitcoinTalk announcement thread, helps too.
 - **Merged-mining pools carrying UVC**, so the hash rate (and so the chain's

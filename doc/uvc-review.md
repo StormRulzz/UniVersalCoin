@@ -169,6 +169,7 @@ miner of block 1 still receives the normal 7.5 UVC.
 | Taproot | always active | always active |
 | `nMinimumChainWork`, `defaultAssumeValid` | 0 | 0 |
 | Fixed seeds | `141.227.189.35:9733` | `141.227.189.35:19733` |
+| DNS seeds | `seed.universalcoin.org.uk` | none |
 | DNS seeds | none | none |
 
 Genesis:

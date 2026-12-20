@@ -54,4 +54,4 @@ bash "$HERE/nginx-site.sh"
 code="$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAIN/" || true)"
 echo "https://$DOMAIN/ answers HTTP $code"
 [ "$code" = 200 ] || { echo "HTTPS check failed - see: sudo nginx -t; journalctl -u nginx -n 30" >&2; exit 1; }
-echo "Done. Explorer: https://$DOMAIN/  downloads: https://$DOMAIN/downloads/"
+echo "Done. Homepage: https://$DOMAIN/  Explorer: https://$DOMAIN/explorer/  downloads: https://$DOMAIN/downloads/"

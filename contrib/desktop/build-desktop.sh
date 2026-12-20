@@ -51,16 +51,16 @@ if [ ! -f "$CONF" ]; then
 server=1
 fallbackfee=0.0001
 [main]
-addnode=141.227.189.35:9733
+addnode=seed.universalcoin.org.uk:9733
 [test]
-addnode=141.227.189.35:19733
+addnode=seed.universalcoin.org.uk:19733
 EOF
 elif grep -qx 'testnet=1' "$CONF"; then
   # Older config from this script defaulted to testnet: switch it to mainnet.
   cp "$CONF" "$CONF.bak-testnet"
   sed -i '/^testnet=1$/d' "$CONF"
   if ! grep -qx '\[main\]' "$CONF"; then
-    sed -i 's/^\[test\]$/[main]\naddnode=141.227.189.35:9733\n[test]/' "$CONF"
+    sed -i 's/^\[test\]$/[main]\naddnode=seed.universalcoin.org.uk:9733\n[test]/' "$CONF"
   fi
   log "Switched $CONF to mainnet (old copy: $CONF.bak-testnet)"
 fi

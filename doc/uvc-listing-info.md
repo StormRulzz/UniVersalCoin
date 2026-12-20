@@ -24,6 +24,7 @@ are in [uvc-exchange-integration.md](uvc-exchange-integration.md).
 | Premine | 100,000 UVC (0.66% of max supply) to the founder in block 1, locked by consensus until 2027-12-18 00:00 UTC |
 | ICO / IEO / token sale | None |
 | Team | Single independent developer (GitHub: StormRulzz) |
+| Name clash | Not related to the "UniversalCoin (UVC)" ERC223 token on Ethereum Classic (contract 0x76d0184CF511788032A74a1FB91146e63F43dd53) or to "UniversalCoin (UNV)" (2014 and 2018). Say so in every application. |
 
 ## Descriptions
 

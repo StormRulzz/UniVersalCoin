@@ -119,7 +119,7 @@ cat > /etc/letsencrypt/renewal-hooks/deploy/electrumx-cert.sh <<EOF
 [ -d /etc/letsencrypt/live/$HOST ] || exit 0
 install -m 640 -o root -g $APP_USER /etc/letsencrypt/live/$HOST/fullchain.pem $ENV_DIR/cert.pem
 install -m 640 -o root -g $APP_USER /etc/letsencrypt/live/$HOST/privkey.pem $ENV_DIR/key.pem
-systemctl try-restart electrumx
+systemctl try-restart electrumx 2>/dev/null || true
 EOF
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/electrumx-cert.sh
 certbot certonly --webroot -w "$ACME" -d "$HOST" --non-interactive --agree-tos \

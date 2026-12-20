@@ -28,7 +28,7 @@ Links
 -----
 
 - **Download the wallet app (Windows installer, Linux) and source, signed:**
-  https://universalcoin.org.uk/downloads/v1.2.0/
+  https://universalcoin.org.uk/downloads/v1.2.1/
 - X: [@UniVersalCoinHQ](https://x.com/UniVersalCoinHQ)
 - Website: https://universalcoin.org.uk/  ·  Explorer: https://universalcoin.org.uk/explorer/
 - For exchanges and listing sites: [doc/uvc-exchange-integration.md](doc/uvc-exchange-integration.md), [doc/uvc-listing-info.md](doc/uvc-listing-info.md)

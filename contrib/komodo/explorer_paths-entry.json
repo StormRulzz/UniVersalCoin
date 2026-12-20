@@ -1,0 +1,7 @@
+{
+  "https://universalcoin.org.uk/explorer/": {
+    "explorer_tx_url": "tx/",
+    "explorer_address_url": "address/",
+    "explorer_block_url": "block/"
+  }
+}

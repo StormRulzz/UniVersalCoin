@@ -28,7 +28,7 @@ MY_IPS="$(hostname -I)"
 # may still cache "no such domain" from before the domain was registered.
 DNS_IP=""
 for r in 1.1.1.1 8.8.8.8 ""; do
-  DNS_IP="$(dig +short +time=5 +tries=2 A "$DOMAIN" ${r:+@$r} | grep -E '^[0-9.]+$' | tail -1)"
+  DNS_IP="$(dig +short +time=5 +tries=2 A "$DOMAIN" ${r:+@$r} | grep -E '^[0-9.]+$' | tail -1 || true)"
   [ -n "$DNS_IP" ] && break
 done
 if [ -z "$DNS_IP" ] || ! grep -qw -- "$DNS_IP" <<<"$MY_IPS"; then

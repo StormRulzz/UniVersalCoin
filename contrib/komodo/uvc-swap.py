@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Test atomic swap UVC <-> DOGE with the Komodo DeFi Framework (KDF).
+"""Test atomic swap UVC <-> DOGE or LTC with the Komodo DeFi Framework (KDF).
 
 The DEX listing needs one real swap. This runs two KDF wallets on this server
 that only talk to each other on a private network (netid 9733, local only),
 so nobody else can see or take the order:
 
-  maker  holds UVC, offers it for DOGE
-  taker  holds DOGE, takes the offer
+  maker  holds UVC, offers it for the other coin (DOGE or LTC)
+  taker  holds the other coin, takes the offer
 
 Both wallets belong to you. Their passphrases are created here and kept in
 ~/uvc-swap/<side>/passphrase (readable only by you); they are never printed.
 
-  python3 contrib/komodo/uvc-swap.py start       # start both, show deposit addresses
-  python3 contrib/komodo/uvc-swap.py status      # balances and swap progress
-  python3 contrib/komodo/uvc-swap.py swap 5 20   # maker gives 5 UVC, taker gives 20 DOGE
-  python3 contrib/komodo/uvc-swap.py withdraw <your uvc1... address> <your DOGE address>
+  python3 contrib/komodo/uvc-swap.py start LTC     # start both (DOGE or LTC), show deposit addresses
+  python3 contrib/komodo/uvc-swap.py status        # balances and swap progress
+  python3 contrib/komodo/uvc-swap.py swap 5 0.02   # maker gives 5 UVC, taker gives 0.02 LTC
+  python3 contrib/komodo/uvc-swap.py withdraw <your uvc1... address> <your LTC/DOGE address>
   python3 contrib/komodo/uvc-swap.py stop
 
 Uses ~/kdf-check/kdf from kdf-check.sh. The five transaction links of a
-finished swap are written to ~/uvc-swap/UVC-DOGE.md for the listing PR.
+finished swap are written to ~/uvc-swap/UVC-<coin>.md for the listing PR.
 """
 import json, os, secrets, signal, subprocess, sys, time, urllib.request
 
@@ -32,7 +32,8 @@ UVC_SERVERS = [{"url": "electrum1.universalcoin.org.uk:50002", "protocol": "SSL"
                {"url": "electrum2.universalcoin.org.uk:50012", "protocol": "SSL"}]
 RAW = "https://raw.githubusercontent.com/GLEECBTC/coins/master/"
 UVC_TX = "https://universalcoin.org.uk/explorer/tx/"
-DOGE_TX = "https://blockchair.com/dogecoin/transaction/"
+OTHER = {"DOGE": {"tx": "https://blockchair.com/dogecoin/transaction/", "reserve": 3.0},
+         "LTC": {"tx": "https://blockchair.com/litecoin/transaction/", "reserve": 0.002}}
 
 
 def die(msg):
@@ -80,22 +81,36 @@ def running(side):
         return False
 
 
-def coins_file():
+def rel():
+    try:
+        with open(os.path.join(WORK, "other-coin")) as f:
+            c = f.read().strip()
+    except OSError:
+        c = "DOGE"
+    return c if c in OTHER else "DOGE"
+
+
+def coins_file(coin):
     coins = [c for c in json.loads(fetch(RAW + "coins")) if c.get("coin") != "UVC"]
     with open(os.path.join(HERE, "coins-entry.json")) as f:
         coins.append(json.load(f))
-    doge = [s for s in json.loads(fetch(RAW + "electrums/DOGE")) if s.get("protocol") == "SSL"]
-    doge = [{"url": s["url"], "protocol": "SSL"} for s in doge] or die("no DOGE SSL servers found")
-    return coins, doge
+    srv = [s for s in json.loads(fetch(RAW + "electrums/" + coin)) if s.get("protocol") == "SSL"]
+    srv = [{"url": s["url"], "protocol": "SSL"} for s in srv] or die("no %s SSL servers found" % coin)
+    return coins, srv
 
 
-def start():
+def start(coin=None):
     if not os.access(KDF, os.X_OK):
         die("%s missing - run: bash contrib/komodo/kdf-check.sh" % KDF)
     os.makedirs(WORK, mode=0o700, exist_ok=True)
-    coins, doge = coins_file()
-    with open(os.path.join(WORK, "doge-servers.json"), "w") as f:
-        json.dump(doge, f)
+    coin = (coin or rel()).upper()
+    if coin not in OTHER:
+        die("other coin must be one of: " + ", ".join(OTHER))
+    with open(os.path.join(WORK, "other-coin"), "w") as f:
+        f.write(coin)
+    coins, srv = coins_file(coin)
+    with open(os.path.join(WORK, "%s-servers.json" % coin.lower()), "w") as f:
+        json.dump(srv, f)
     for side, port in SIDES.items():
         d = sdir(side)
         os.makedirs(os.path.join(d, "db"), mode=0o700, exist_ok=True)
@@ -155,10 +170,10 @@ def tail(side, n=20):
 
 
 def enable_all():
-    with open(os.path.join(WORK, "doge-servers.json")) as f:
-        doge = json.load(f)
+    with open(os.path.join(WORK, "%s-servers.json" % rel().lower())) as f:
+        other = json.load(f)
     for side in SIDES:
-        for coin, servers in (("UVC", UVC_SERVERS), ("DOGE", doge)):
+        for coin, servers in (("UVC", UVC_SERVERS), (rel(), other)):
             r = rpc(side, {"method": "electrum", "coin": coin, "servers": servers})
             if r.get("result") != "success" and "already" not in json.dumps(r).lower():
                 die("enable %s on %s failed: %s" % (coin, side, r))
@@ -167,7 +182,7 @@ def enable_all():
 def balances():
     out = {}
     for side in SIDES:
-        for coin in ("UVC", "DOGE"):
+        for coin in ("UVC", rel()):
             r = rpc(side, {"method": "my_balance", "coin": coin})
             out[(side, coin)] = r
     return out
@@ -181,7 +196,7 @@ def status():
                   % (side, coin, r["address"], r["balance"], r.get("unspendable_balance", "0")))
         else:
             print("  %-5s %-4s %s" % (side, coin, r))
-    print("\nFund before swapping:  maker UVC address with UVC,  taker DOGE address with DOGE.")
+    print("\nFund before swapping:  maker UVC address with UVC,  taker %s address with %s." % (rel(), rel()))
     r = rpc("taker", {"method": "my_recent_swaps", "limit": 3})
     swaps = r.get("result", {}).get("swaps", [])
     for s in swaps:
@@ -203,45 +218,48 @@ def tx_of(ev):
 
 def write_links(swap):
     ev = {e["event"]["type"]: e for e in swap.get("events", [])}
-    names = [("TakerFeeSent", "taker fee", "DOGE"),
+    o = rel()
+    names = [("TakerFeeSent", "taker fee", o),
              ("MakerPaymentReceived", "maker payment", "UVC"),
-             ("TakerPaymentSent", "taker payment", "DOGE"),
-             ("TakerPaymentSpent", "taker payment spent", "DOGE"),
+             ("TakerPaymentSent", "taker payment", o),
+             ("TakerPaymentSpent", "taker payment spent", o),
              ("MakerPaymentSpent", "maker payment spent", "UVC")]
     lines = []
     for key, label, coin in names:
         if key not in ev or not tx_of(ev[key]):
             return
-        base = UVC_TX if coin == "UVC" else DOGE_TX
+        base = UVC_TX if coin == "UVC" else OTHER[coin]["tx"]
         lines.append("[%s (%s)](%s%s)  " % (label, coin, base, tx_of(ev[key])))
-    path = os.path.join(WORK, "UVC-DOGE.md")
+    path = os.path.join(WORK, "UVC-%s.md" % o)
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
     print("\nAll five swap transactions found - written to %s:\n%s" % (path, "\n".join(lines)))
 
 
-def swap(uvc_amount, doge_amount):
-    uvc_amount, doge_amount = float(uvc_amount), float(doge_amount)
-    price = "%.8f" % (doge_amount / uvc_amount)
+def swap(uvc_amount, other_amount):
+    o = rel()
+    uvc_amount, other_amount = float(uvc_amount), float(other_amount)
+    price = "%.8f" % (other_amount / uvc_amount)
     vol = "%.8f" % uvc_amount
     bal = balances()
     if float(bal[("maker", "UVC")].get("balance", 0)) < uvc_amount + 0.01:
         die("maker needs more than %s UVC (confirmed) - fund its UVC address first" % vol)
-    if float(bal[("taker", "DOGE")].get("balance", 0)) < doge_amount + 3:
-        die("taker needs about %s DOGE plus ~3 DOGE for fees - fund its DOGE address first" % doge_amount)
-    r = rpc("maker", {"method": "setprice", "base": "UVC", "rel": "DOGE",
+    need = other_amount + OTHER[o]["reserve"]
+    if float(bal[("taker", o)].get("balance", 0)) < need:
+        die("taker needs about %s %s (amount plus fees) - fund its %s address first" % (need, o, o))
+    r = rpc("maker", {"method": "setprice", "base": "UVC", "rel": o,
                       "price": price, "volume": vol, "cancel_previous": True})
     print("maker order:", json.dumps(r)[:300])
     if "result" not in r:
         die("setprice failed")
     for _ in range(30):
-        ob = rpc("taker", {"method": "orderbook", "base": "UVC", "rel": "DOGE"})
+        ob = rpc("taker", {"method": "orderbook", "base": "UVC", "rel": o})
         if ob.get("asks"):
             break
         time.sleep(2)
     else:
         die("the taker cannot see the maker's order - check both logs in %s" % WORK)
-    r = rpc("taker", {"method": "buy", "base": "UVC", "rel": "DOGE",
+    r = rpc("taker", {"method": "buy", "base": "UVC", "rel": o,
                       "price": price, "volume": vol})
     print("taker buy:", json.dumps(r)[:300])
     if "result" not in r:
@@ -250,9 +268,9 @@ def swap(uvc_amount, doge_amount):
     print("Check progress with:  python3 contrib/komodo/uvc-swap.py status")
 
 
-def withdraw(uvc_to, doge_to):
+def withdraw(uvc_to, other_to):
     for side in SIDES:
-        for coin, to in (("UVC", uvc_to), ("DOGE", doge_to)):
+        for coin, to in (("UVC", uvc_to), (rel(), other_to)):
             b = rpc(side, {"method": "my_balance", "coin": coin})
             if float(b.get("balance", 0)) <= 0:
                 continue
@@ -277,8 +295,8 @@ def stop():
 
 def main():
     a = sys.argv[1:]
-    if a == ["start"]:
-        start()
+    if a and a[0] == "start" and len(a) <= 2:
+        start(a[1] if len(a) == 2 else None)
     elif a == ["status"]:
         enable_all()
         status()

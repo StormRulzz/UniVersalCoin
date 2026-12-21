@@ -95,6 +95,7 @@
     <nav>
       <a href="#download">Download</a>
       <a href="#mining">Mining</a>
+      <a href="#developers">Developers</a>
       <a href="/explorer/">Explorer</a>
       <a href="https://github.com/StormRulzz/UniVersalCoin">GitHub</a>
       <a href="https://x.com/UniVersalCoinHQ">X</a>
@@ -187,6 +188,22 @@
           is mainly for testing. New blocks pay 7.5 UVC, spendable after 100 confirmations.</p>
       </div>
     </div>
+  </section>
+
+  <section id="developers">
+    <h2>For developers</h2>
+    <table class="facts">
+      <tr><th>Seed node</th><td><code>seed.universalcoin.org.uk</code>, P2P port 9733 (testnet 19733)</td></tr>
+      <tr><th>ElectrumX servers</th><td><code>electrum1.universalcoin.org.uk</code>: TCP 50001, SSL 50002, WSS 50004<br>
+        <code>electrum2.universalcoin.org.uk</code>: TCP 50011, SSL 50012, WSS 50014</td></tr>
+      <tr><th>Supply API</th><td><a href="/api/supply/supply.json"><code>/api/supply/supply.json</code></a> (all figures), plain numbers at
+        <a href="/api/supply/total"><code>/api/supply/total</code></a>, <a href="/api/supply/circulating"><code>/api/supply/circulating</code></a>,
+        <a href="/api/supply/max"><code>/api/supply/max</code></a></td></tr>
+      <tr><th>Explorer API</th><td><a href="/explorer/api/blocks/tip"><code>/explorer/api/</code></a> (btc-rpc-explorer)</td></tr>
+      <tr><th>Address formats</th><td>Bech32 prefix <code>uvc</code> (testnet <code>tuvc</code>); Base58 version bytes 68 (<code>U…</code>), 130 (<code>u…</code>), WIF 196</td></tr>
+      <tr><th>HD wallets</th><td>Coin type 9733 (<code>m/84'/9733'/…</code>), SLIP-0044 registration pending</td></tr>
+      <tr><th>Integration guide</th><td><a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-exchange-integration.md">doc/uvc-exchange-integration.md</a>: node setup, confirmations, supply notes</td></tr>
+    </table>
   </section>
 
   <section id="notice">

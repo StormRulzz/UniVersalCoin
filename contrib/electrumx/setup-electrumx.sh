@@ -15,8 +15,9 @@
 # (instance 2: 50011 TCP, 50012 SSL, 50014 WSS), with its own database.
 #
 # The host name needs a DNS A record pointing at this server first.
-# Needs the mainnet node from contrib/seed/add-mainnet.sh and nginx from
-# contrib/explorer (port 80 answers the Let's Encrypt check).
+# Needs the mainnet node from contrib/seed/add-mainnet.sh. Port 80 must reach
+# this machine for the Let's Encrypt check (nginx from contrib/explorer if it
+# runs here, otherwise certbot's own standalone server).
 
 set -euo pipefail
 
@@ -111,9 +112,9 @@ for _ in $(seq 1 60); do cli getblockcount >/dev/null 2>&1 && break; sleep 2; do
 cli getblockcount >/dev/null 2>&1 || die "node RPC not answering - check: journalctl -u $SERVICE -n 50"
 echo "Node height: $(cli getblockcount)"
 for _ in $(seq 1 150); do
-  cli getindexinfo txindex 2>/dev/null | grep -q '"synced": true' && break; sleep 2
+  grep -q '"synced": true' <<<"$(cli getindexinfo txindex 2>/dev/null)" && break; sleep 2
 done
-cli getindexinfo txindex | grep -q '"synced": true' || die "txindex still building - wait a few minutes and run again"
+grep -q '"synced": true' <<<"$(cli getindexinfo txindex)" || die "txindex still building - wait a few minutes and run again"
 
 if [ "$(git -C "$APP_DIR/src" rev-parse --short=7 HEAD 2>/dev/null)" = "$EX_COMMIT" ] \
    && "$APP_DIR/venv/bin/python" -c "from electrumx.lib.coins import Coin; Coin.lookup_coin_class('UniVersalCoin','mainnet')" 2>/dev/null; then
@@ -134,7 +135,14 @@ cat "$HERE/uvc_coins.py" >> "$COINS_PY"
 fi
 
 log "Certificate for $HOST"
-[ -d "$ACME" ] || die "$ACME missing - run contrib/explorer/setup-https.sh first (nginx answers the Let's Encrypt check)"
+if [ -d "$ACME" ] && systemctl is-active -q nginx; then
+  CERT_MODE=(--webroot -w "$ACME")
+else
+  # No website on this machine (e.g. a second server): certbot answers the
+  # check itself on port 80, now and at every renewal.
+  ufw allow 80/tcp comment 'Lets Encrypt check (ElectrumX certificate)' >/dev/null
+  CERT_MODE=(--standalone)
+fi
 HOOK="/etc/letsencrypt/renewal-hooks/deploy/electrumx$SFX-cert.sh"
 cat > "$HOOK" <<EOF
 #!/bin/sh
@@ -145,7 +153,7 @@ install -m 640 -o root -g $APP_USER /etc/letsencrypt/live/$HOST/privkey.pem $ENV
 systemctl try-restart $SVC 2>/dev/null || true
 EOF
 chmod 755 "$HOOK"
-certbot certonly --webroot -w "$ACME" -d "$HOST" --non-interactive --agree-tos \
+certbot certonly "${CERT_MODE[@]}" -d "$HOST" --non-interactive --agree-tos \
   --register-unsafely-without-email --keep-until-expiring
 RENEWED_DOMAINS="$HOST" sh "$HOOK"
 

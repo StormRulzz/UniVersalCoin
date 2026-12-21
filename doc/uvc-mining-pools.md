@@ -141,3 +141,16 @@ same RPCs and the rejection cases.
 Open an issue at https://github.com/StormRulzz/UniVersalCoin/issues with your
 pool name, the network you are testing (testnet or mainnet) and any errors
 returned by `createauxblock` or `submitauxblock`.
+
+## Solo mining with your own ASIC (Bitaxe and similar)
+
+`contrib/mining/setup-solo-pool.sh` installs ckpool in solo mode next to a UVC
+mainnet node, with its own limited RPC login, on stratum port 3333:
+
+    sudo bash contrib/mining/setup-solo-pool.sh
+
+Point the miner at `stratum+tcp://<server>:3333`, user = your UVC address
+(`uvc1...`), password `x`. Each block found pays the full reward straight to
+that address; the server pays nothing out. Tested on a UVC test chain: ckpool
+built a block from `getblocktemplate`, a stratum miner solved it and the node
+accepted it, paying the miner's bech32 address.

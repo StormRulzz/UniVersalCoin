@@ -19,3 +19,7 @@ check the entry before submitting. Derivation path uses SLIP-0044 coin type
 `uvc-swap.py` runs the required test swap UVC <-> LTC (or DOGE) between two KDF wallets
 on the server, on a private local network (netid 9733) so no one else can see
 or take the order.
+
+`gleec-coins-add-uvc.patch` is the listing change ready to apply to a fork of
+GLEECBTC/coins (`git am`); the swap file `swaps/UVC-LTC.md` is added after the
+test swap.

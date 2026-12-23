@@ -257,6 +257,19 @@ Last full results:
   built). 3 fail only because the test machine has no IPv6: `rpc_bind.py`
   twice and `feature_bind_extra.py`.
 
+## Pre-review checks (23 Dec 2026)
+
+Mechanical checks by the maintainer's side before an outside review. They are a
+baseline, not a substitute for the review.
+
+| Check | Result |
+| --- | --- |
+| AuxPoW core files against Namecoin `auxpow` commit `30091519ff04` | `auxpow.cpp/.h`, `primitives/pureheader.cpp/.h`, `wallet/rpc/auxpow.cpp`: byte-identical. `rpc/auxpow_miner.cpp/.h`: only the v32.1 `interfaces::Mining` glue, two error strings and `cooldown=false` |
+| Unit tests `asert_tests`, `uvc_headerssync_tests`, `validation_tests`, `auxpow_tests`, `pow_tests` | all pass (includes `uvc_subsidy_schedule_test`, `uvc_premine_params_test`) |
+| Functional `feature_uvc_premine.py`, `auxpow_mining.py` (± segwit), `auxpow_invalidpow.py`, `auxpow_zerohash.py` | all pass |
+| Live issuance at height 11,439 (supply API, UTXO sum) | 185,792.5 UVC = 100,000 + 7.5 × 11,439 exactly |
+| Released v1.3.1 binaries | signature and checksums verified from the public download; built from `30bee6d` |
+
 ## What the maintainer most wants answered
 
 1. Can a miner or peer make two nodes disagree? That is, is there any

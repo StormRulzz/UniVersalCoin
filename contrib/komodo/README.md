@@ -16,7 +16,7 @@ Prepared for a pull request to https://github.com/GLEECBTC/coins
 check the entry before submitting. Derivation path uses SLIP-0044 coin type
 9733 (registration pending).
 
-`uvc-swap.py` runs the required test swap UVC <-> LTC (or DOGE) between two KDF wallets
+`uvc-swap.py` runs the required test swap UVC <-> ETH (or LTC/DOGE) between two KDF wallets
 on the server, on a private local network (netid 9733) so no one else can see
 or take the order.
 

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Test atomic swap UVC <-> DOGE or LTC with the Komodo DeFi Framework (KDF).
+"""Test atomic swap UVC <-> DOGE, LTC or ETH with the Komodo DeFi Framework (KDF).
 
 The DEX listing needs one real swap. This runs two KDF wallets on this server
 that only talk to each other on a private network (netid 9733, local only),
 so nobody else can see or take the order:
 
-  maker  holds UVC, offers it for the other coin (DOGE or LTC)
+  maker  holds UVC, offers it for the other coin (DOGE, LTC or ETH;
+         with ETH the maker also needs a little ETH for gas)
   taker  holds the other coin, takes the offer
 
 Both wallets belong to you. Their passphrases are created here and kept in
 ~/uvc-swap/<side>/passphrase (readable only by you); they are never printed.
 
-  python3 contrib/komodo/uvc-swap.py start LTC     # start both (DOGE or LTC), show deposit addresses
+  python3 contrib/komodo/uvc-swap.py start ETH     # start both (DOGE, LTC or ETH), show deposit addresses
   python3 contrib/komodo/uvc-swap.py status        # balances and swap progress
   python3 contrib/komodo/uvc-swap.py swap 5 0.02   # maker gives 5 UVC, taker gives 0.02 LTC
   python3 contrib/komodo/uvc-swap.py withdraw <your uvc1... address> <your LTC/DOGE address>
@@ -33,7 +34,9 @@ UVC_SERVERS = [{"url": "electrum1.universalcoin.org.uk:50002", "protocol": "SSL"
 RAW = "https://raw.githubusercontent.com/GLEECBTC/coins/master/"
 UVC_TX = "https://universalcoin.org.uk/explorer/tx/"
 OTHER = {"DOGE": {"tx": "https://blockchair.com/dogecoin/transaction/", "reserve": 3.0},
-         "LTC": {"tx": "https://blockchair.com/litecoin/transaction/", "reserve": 0.002}}
+         "LTC": {"tx": "https://blockchair.com/litecoin/transaction/", "reserve": 0.002},
+         # ETH: the taker pays the DEX fee + gas; the maker needs gas to claim (maker_gas).
+         "ETH": {"tx": "https://etherscan.io/tx/", "reserve": 0.001, "maker_gas": 0.0005}}
 
 
 def die(msg):
@@ -94,6 +97,12 @@ def coins_file(coin):
     coins = [c for c in json.loads(fetch(RAW + "coins")) if c.get("coin") != "UVC"]
     with open(os.path.join(HERE, "coins-entry.json")) as f:
         coins.append(json.load(f))
+    if coin == "ETH":
+        e = json.loads(fetch(RAW + "ethereum/ETH"))
+        srv = {"urls": [n["url"] for n in e["rpc_nodes"]] or die("no ETH nodes found"),
+               "swap_contract_address": e["swap_contract_address"],
+               "fallback_swap_contract": e.get("fallback_swap_contract")}
+        return coins, srv
     srv = [s for s in json.loads(fetch(RAW + "electrums/" + coin)) if s.get("protocol") == "SSL"]
     srv = [{"url": s["url"], "protocol": "SSL"} for s in srv] or die("no %s SSL servers found" % coin)
     return coins, srv
@@ -174,7 +183,12 @@ def enable_all():
         other = json.load(f)
     for side in SIDES:
         for coin, servers in (("UVC", UVC_SERVERS), (rel(), other)):
-            r = rpc(side, {"method": "electrum", "coin": coin, "servers": servers})
+            if coin == "ETH":
+                req = dict(servers, method="enable", coin="ETH")
+                req = {k: v for k, v in req.items() if v is not None}
+                r = rpc(side, req)
+            else:
+                r = rpc(side, {"method": "electrum", "coin": coin, "servers": servers})
             if r.get("result") != "success" and "already" not in json.dumps(r).lower():
                 die("enable %s on %s failed: %s" % (coin, side, r))
 
@@ -197,6 +211,8 @@ def status():
         else:
             print("  %-5s %-4s %s" % (side, coin, r))
     print("\nFund before swapping:  maker UVC address with UVC,  taker %s address with %s." % (rel(), rel()))
+    if "maker_gas" in OTHER[rel()]:
+        print("Also send the maker %s address about %s %s for gas." % (rel(), OTHER[rel()]["maker_gas"], rel()))
     r = rpc("taker", {"method": "my_recent_swaps", "limit": 3})
     swaps = r.get("result", {}).get("swaps", [])
     for s in swaps:
@@ -244,6 +260,9 @@ def swap(uvc_amount, other_amount):
     bal = balances()
     if float(bal[("maker", "UVC")].get("balance", 0)) < uvc_amount + 0.01:
         die("maker needs more than %s UVC (confirmed) - fund its UVC address first" % vol)
+    gas = OTHER[o].get("maker_gas")
+    if gas and float(bal[("maker", o)].get("balance", 0)) < gas:
+        die("maker needs about %s %s for gas to claim the payment - fund its %s address first" % (gas, o, o))
     need = other_amount + OTHER[o]["reserve"]
     if float(bal[("taker", o)].get("balance", 0)) < need:
         die("taker needs about %s %s (amount plus fees) - fund its %s address first" % (need, o, o))

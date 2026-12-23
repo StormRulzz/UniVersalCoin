@@ -4,7 +4,7 @@ Downloads: https://universalcoin.org.uk/downloads/ — every release has a
 `SHA256SUMS` file signed with the release key
 (`B55A 030A 094B 24EB 1F4B FC21 F06E B7E6 9253 6FF7`, `contrib/release/release-key.asc`).
 
-## v1.3.1 (not yet released)
+## v1.3.1 (23 Dec 2026)
 
 - **Wallet: coin type changed to 5556.** New mainnet wallets derive keys under
   SLIP-0044 coin type 5556 (`m/84'/5556'/...`), the same number as UVC's

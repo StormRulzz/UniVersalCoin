@@ -290,15 +290,23 @@ def swap(uvc_amount, other_amount):
     print("Check progress with:  python3 contrib/komodo/uvc-swap.py status")
 
 
+ETH_GAS_GWEI = "3"   # gas price for ETH withdrawals (21,000 gas = 0.000063 ETH)
+
+
 def withdraw(uvc_to, other_to):
     for side in SIDES:
         for coin, to in (("UVC", uvc_to), (rel(), other_to)):
             b = rpc(side, {"method": "my_balance", "coin": coin})
             if float(b.get("balance", 0)) <= 0:
                 continue
-            w = rpc(side, {"method": "withdraw", "coin": coin, "to": to, "max": True})
+            req = {"method": "withdraw", "coin": coin, "to": to, "max": True}
+            if coin == "ETH":
+                # A plain transfer with a set gas limit and price, so the node does not
+                # have to estimate gas for "send everything" (it refuses that).
+                req["fee"] = {"type": "EthGas", "gas_price": ETH_GAS_GWEI, "gas": 21000}
+            w = rpc(side, req)
             if "tx_hex" not in w:
-                print("%s %s: could not build withdrawal: %s" % (side, coin, json.dumps(w)[:200]))
+                print("%s %s: could not build withdrawal: %s" % (side, coin, json.dumps(w)[:600]))
                 continue
             s = rpc(side, {"method": "send_raw_transaction", "coin": coin, "tx_hex": w["tx_hex"]})
             print("%s %s: sent %s to %s - tx %s" % (side, coin, w.get("my_balance_change"), to, s.get("tx_hash", s)))

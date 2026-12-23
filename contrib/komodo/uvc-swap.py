@@ -245,7 +245,10 @@ def write_links(swap):
         if key not in ev or not tx_of(ev[key]):
             return
         base = UVC_TX if coin == "UVC" else OTHER[coin]["tx"]
-        lines.append("[%s (%s)](%s%s)  " % (label, coin, base, tx_of(ev[key])))
+        txid = tx_of(ev[key])
+        if coin == "ETH" and not txid.startswith("0x"):
+            txid = "0x" + txid
+        lines.append("[%s (%s)](%s%s)  " % (label, coin, base, txid))
     path = os.path.join(WORK, "UVC-%s.md" % o)
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")

@@ -290,7 +290,9 @@ def swap(uvc_amount, other_amount):
     print("Check progress with:  python3 contrib/komodo/uvc-swap.py status")
 
 
-ETH_GAS_GWEI = "3"   # gas price for ETH withdrawals (21,000 gas = 0.000063 ETH)
+ETH_GAS_GWEI = "3"   # gas price for ETH withdrawals
+ETH_GAS_LIMIT = 60000  # not 21,000: MetaMask "smart accounts" (EIP-7702) run code on receipt;
+                       # only the gas actually used is charged
 
 
 def withdraw(uvc_to, other_to):
@@ -301,9 +303,9 @@ def withdraw(uvc_to, other_to):
                 continue
             req = {"method": "withdraw", "coin": coin, "to": to, "max": True}
             if coin == "ETH":
-                # A plain transfer with a set gas limit and price, so the node does not
-                # have to estimate gas for "send everything" (it refuses that).
-                req["fee"] = {"type": "EthGas", "gas_price": ETH_GAS_GWEI, "gas": 21000}
+                # A set gas limit and price, so the node does not have to estimate gas
+                # for "send everything" (it refuses that).
+                req["fee"] = {"type": "EthGas", "gas_price": ETH_GAS_GWEI, "gas": ETH_GAS_LIMIT}
             w = rpc(side, req)
             if "tx_hex" not in w:
                 print("%s %s: could not build withdrawal: %s" % (side, coin, json.dumps(w)[:600]))

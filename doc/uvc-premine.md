@@ -65,8 +65,8 @@ These exact steps are tested in `test/functional/feature_uvc_premine.py`.
 
 ## Wallet versions and derivation paths
 
-From v1.3.0, new mainnet wallets derive keys under UniVersalCoin's own
-SLIP-0044 coin type 9733 (`m/84h/9733h/0h/...`). Wallets created earlier keep
+From v1.3.1, new mainnet wallets derive keys under UniVersalCoin's own
+SLIP-0044 coin type 5556 (`m/84h/5556h/0h/...`). Wallets created earlier keep
 the descriptors they were created with, so the premine owner key stays at
 `m/84h/0h/0h/0/0` (fingerprint `5f14a1c3`) in the existing wallet and its
 backups. Restore from the wallet backup file, not by re-deriving a fresh

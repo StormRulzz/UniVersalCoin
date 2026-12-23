@@ -14,12 +14,11 @@ Prepared for a pull request to https://github.com/GLEECBTC/coins
 
 `kdf-check.sh` runs the official KDF on the server with a throwaway wallet to
 check the entry before submitting. Derivation path uses SLIP-0044 coin type
-9733 (registration pending).
+5556 (registration pending).
 
 `uvc-swap.py` runs the required test swap UVC <-> ETH (or LTC/DOGE) between two KDF wallets
 on the server, on a private local network (netid 9733) so no one else can see
 or take the order.
 
-`gleec-coins-add-uvc.patch` is the listing change ready to apply to a fork of
-GLEECBTC/coins (`git am`); the swap file `swaps/UVC-LTC.md` is added after the
-test swap.
+The listing change itself is on branch `add-uvc` of github.com/StormRulzz/coins
+(pull request GLEECBTC/coins#2256).

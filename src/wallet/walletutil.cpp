@@ -67,13 +67,14 @@ WalletDescriptor GenerateWalletDescriptor(const CExtPubKey& master_key, const Ou
     } // no default case, so the compiler can warn about missing cases
     assert(!desc_prefix.empty());
 
-    // UniVersalCoin: mainnet derives at its own SLIP-0044 coin type 9733'
+    // UniVersalCoin: mainnet derives at its own SLIP-0044 coin type 5556'
+    // (= the merged-mining chain ID 0x5556; v1.3.0 briefly used 9733')
     // (wallets created before v1.3.0 keep their stored 0' descriptors);
     // testnet and regtest derive at 1' like every coin.
     if (Params().IsTestChain()) {
         desc_prefix += "/1h";
     } else {
-        desc_prefix += "/9733h";
+        desc_prefix += "/5556h";
     }
 
     std::string internal_path = internal ? "/1" : "/0";

@@ -4,10 +4,21 @@ Downloads: https://universalcoin.org.uk/downloads/ — every release has a
 `SHA256SUMS` file signed with the release key
 (`B55A 030A 094B 24EB 1F4B FC21 F06E B7E6 9253 6FF7`, `contrib/release/release-key.asc`).
 
+## v1.3.1 (not yet released)
+
+- **Wallet: coin type changed to 5556.** New mainnet wallets derive keys under
+  SLIP-0044 coin type 5556 (`m/84'/5556'/...`), the same number as UVC's
+  merged-mining chain ID 0x5556. The registry reviewer found that 9733, used by
+  v1.3.0, was also requested by two other projects. Wallets made with v1.3.0
+  keep their 9733 paths and keep working; nothing moves. Wallets made before
+  v1.3.0 keep their original paths too.
+- No consensus changes.
+
 ## v1.3.0 (23 Dec 2026)
 
 - **Wallet: UniVersalCoin's own derivation path.** New mainnet wallets derive
-  keys under SLIP-0044 coin type 9733 (`m/84'/9733'/...` for bech32 addresses)
+  keys under coin type 9733 (`m/84'/9733'/...` for bech32 addresses;
+  replaced by 5556 in v1.3.1)
   instead of Bitcoin's 0. Wallets created with earlier versions keep the paths
   they were created with; nothing in an existing wallet changes. Restore old
   wallets from their backup file.

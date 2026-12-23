@@ -7,7 +7,7 @@ Namecoin-style merged mining (AuxPoW, chain ID 0x5556), SegWit (bech32 `uvc1...`
 - Website: https://universalcoin.org.uk
 - Explorer: https://universalcoin.org.uk/explorer/
 - Source: https://github.com/StormRulzz/UniVersalCoin
-- SLIP-0044 coin type 9733: https://github.com/satoshilabs/slips/pull/2144
+- SLIP-0044 coin type 5556: https://github.com/satoshilabs/slips/pull/2144
 
 ## Electrum servers
 Two ElectrumX servers (TCP, SSL and WSS). Both currently run on the same machine;

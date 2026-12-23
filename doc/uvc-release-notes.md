@@ -4,7 +4,7 @@ Downloads: https://universalcoin.org.uk/downloads/ — every release has a
 `SHA256SUMS` file signed with the release key
 (`B55A 030A 094B 24EB 1F4B FC21 F06E B7E6 9253 6FF7`, `contrib/release/release-key.asc`).
 
-## v1.3.0 (not yet released)
+## v1.3.0 (23 Dec 2026)
 
 - **Wallet: UniVersalCoin's own derivation path.** New mainnet wallets derive
   keys under SLIP-0044 coin type 9733 (`m/84'/9733'/...` for bech32 addresses)

@@ -12,7 +12,7 @@ Setup
 -----
 Run universalcoin-qt.exe (the installer adds it to the Start menu as
 "UniVersalCoin Core"). On first start it asks where to keep the block chain
-and then connects to the network through the seed node 141.227.189.35:9733.
+and then connects to the network through seed.universalcoin.org.uk (port 9733).
 
 Your wallet
 -----------
@@ -25,4 +25,4 @@ universalcoin-cli.exe, universalcoin-tx.exe, universalcoin-wallet.exe).
 
 Source code, explorer and docs:
   https://github.com/StormRulzz/UniVersalCoin
-  http://141.227.189.35/
+  https://universalcoin.org.uk/

@@ -20,12 +20,12 @@ formats with UVC prefixes. Every change from Bitcoin Core is listed in
 | Launch | 17 December 2026 |
 | Genesis block | `00000000803e76b4d99ea7c7ae0b206a79b54e79cfd20629ed869f0a04bcbd31` |
 | P2P / RPC ports | 9733 / 9732 |
-| Seed node | `141.227.189.35:9733` (built into the node) |
+| Seed node | `seed.universalcoin.org.uk:9733` (DNS seed) and `141.227.189.35:9733` (fixed seed), both built into the node |
 | Minimum relay fee | 0.000001 UVC/vB (1 base unit per vbyte), as Bitcoin Core |
 | Source | https://github.com/StormRulzz/UniVersalCoin (MIT) |
-| Releases (signed) | http://141.227.189.35/downloads/ |
-| Explorer | http://141.227.189.35/explorer/ |
-| Supply API | http://141.227.189.35/api/supply/ (`total`, `circulating`, `max`, `supply.json`) |
+| Releases (signed) | https://universalcoin.org.uk/downloads/ |
+| Explorer | https://universalcoin.org.uk/explorer/ |
+| Supply API | https://universalcoin.org.uk/api/supply/ (`total`, `circulating`, `max`, `supply.json`) |
 
 ## Address formats
 

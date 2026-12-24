@@ -199,8 +199,10 @@ public:
         assert(consensus.hashGenesisBlock == uint256{"00000000803e76b4d99ea7c7ae0b206a79b54e79cfd20629ed869f0a04bcbd31"});
         assert(genesis.hashMerkleRoot == uint256{"a8c2a8f7df47c23e3760a959e87624937a368cf804820f22f45a5f058377b2e3"});
 
-        // Fixed seeds from contrib/seeds/nodes_main.txt; DNS seeds once a seeder runs.
+        // DNS seed (an A/AAAA record for the seed node; the node falls back to
+        // connecting to it directly) plus fixed seeds from contrib/seeds/nodes_main.txt.
         vSeeds.clear();
+        vSeeds.emplace_back("seed.universalcoin.org.uk.");
         vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_main), std::end(chainparams_seed_main));
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,68);

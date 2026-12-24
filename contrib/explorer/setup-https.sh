@@ -25,7 +25,13 @@ apt-get -q update
 apt-get -y -q install certbot dnsutils
 
 MY_IPS="$(hostname -I)"
-DNS_IP="$(dig +short A "$DOMAIN" | tail -1)"
+# Ask public resolvers (what Let's Encrypt sees); the server's own resolver
+# may still cache "no such domain" from before the domain was registered.
+DNS_IP=""
+for r in 1.1.1.1 8.8.8.8 ""; do
+  DNS_IP="$(dig +short +time=5 +tries=2 A "$DOMAIN" ${r:+@$r} | grep -E '^[0-9.]+$' | tail -1 || true)"
+  [ -n "$DNS_IP" ] && break
+done
 if [ -z "$DNS_IP" ] || ! grep -qw -- "$DNS_IP" <<<"$MY_IPS"; then
   echo "DNS for $DOMAIN points to '${DNS_IP:-nothing}', not to this server ($MY_IPS)." >&2
   echo "Add the A record at your registrar, wait a few minutes, then run this again." >&2
@@ -49,4 +55,4 @@ bash "$HERE/nginx-site.sh"
 code="$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAIN/" || true)"
 echo "https://$DOMAIN/ answers HTTP $code"
 [ "$code" = 200 ] || { echo "HTTPS check failed - see: sudo nginx -t; journalctl -u nginx -n 30" >&2; exit 1; }
-echo "Done. Explorer: https://$DOMAIN/  downloads: https://$DOMAIN/downloads/"
+echo "Done. Homepage: https://$DOMAIN/  Explorer: https://$DOMAIN/explorer/  downloads: https://$DOMAIN/downloads/"

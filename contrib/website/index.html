@@ -95,6 +95,7 @@
     <nav>
       <a href="#download">Download</a>
       <a href="#mining">Mining</a>
+      <a href="#developers">Developers</a>
       <a href="/explorer/">Explorer</a>
       <a href="https://github.com/StormRulzz/UniVersalCoin">GitHub</a>
       <a href="https://x.com/UniVersalCoinHQ">X</a>
@@ -136,7 +137,7 @@
       <tr><th>Premine</th><td>100,000 UVC (0.66%) to the founder in block 1, locked by the consensus rules until 18 December 2027. <a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-premine.md">Details</a></td></tr>
       <tr><th>Coin sale</th><td>None. UVC is not offered for sale by the project.</td></tr>
       <tr><th>Addresses</th><td><code>uvc1…</code> (Bech32)</td></tr>
-      <tr><th>Network</th><td>P2P port 9733, seed node <code>141.227.189.35:9733</code></td></tr>
+      <tr><th>Network</th><td>P2P port 9733, seed node <code>seed.universalcoin.org.uk</code></td></tr>
       <tr><th>Launch</th><td>17 December 2026, genesis block <code>00000000803e76b4…0a04bcbd31</code></td></tr>
       <tr><th>License</th><td>MIT</td></tr>
     </table>
@@ -145,18 +146,18 @@
   <section id="download">
     <h2>Download the wallet</h2>
     <div class="dl">
-      <a class="card" href="/downloads/v1.2.0/universalcoin-v1.2.0-win64-setup.exe">
-        <div class="os">Windows installer</div><div class="file">universalcoin-v1.2.0-win64-setup.exe</div></a>
-      <a class="card" href="/downloads/v1.2.0/universalcoin-v1.2.0-win64.zip">
+      <a class="card" href="/downloads/v1.3.1/universalcoin-v1.3.1-win64-setup.exe">
+        <div class="os">Windows installer</div><div class="file">universalcoin-v1.3.1-win64-setup.exe</div></a>
+      <a class="card" href="/downloads/v1.3.1/universalcoin-v1.3.1-win64.zip">
         <div class="os">Windows zip</div><div class="file">No install needed</div></a>
-      <a class="card" href="/downloads/v1.2.0/universalcoin-v1.2.0-x86_64-linux-gnu.tar.gz">
-        <div class="os">Linux (64-bit)</div><div class="file">universalcoin-v1.2.0-x86_64-linux-gnu.tar.gz</div></a>
+      <a class="card" href="/downloads/v1.3.1/universalcoin-v1.3.1-x86_64-linux-gnu.tar.gz">
+        <div class="os">Linux (64-bit)</div><div class="file">universalcoin-v1.3.1-x86_64-linux-gnu.tar.gz</div></a>
     </div>
     <div class="grid2">
       <div class="card">
         <h3>Verify your download</h3>
-        <p>Each release has <a href="/downloads/v1.2.0/SHA256SUMS">SHA256SUMS</a> signed in
-          <a href="/downloads/v1.2.0/SHA256SUMS.asc">SHA256SUMS.asc</a> with the release key
+        <p>Each release has <a href="/downloads/v1.3.1/SHA256SUMS">SHA256SUMS</a> signed in
+          <a href="/downloads/v1.3.1/SHA256SUMS.asc">SHA256SUMS.asc</a> with the release key
           <code>B55A 030A 094B 24EB 1F4B FC21 F06E B7E6 9253 6FF7</code>.
           <a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/contrib/release/README.md">How to check</a>.</p>
       </div>
@@ -180,12 +181,29 @@
           <a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-mining-pools.md">Pool guide</a>.</p>
       </div>
       <div class="card">
-        <h3>Solo CPU mining</h3>
-        <p>A simple CPU miner comes with the source in
-          <a href="https://github.com/StormRulzz/UniVersalCoin/tree/main/contrib/miner"><code>contrib/miner</code></a>.
-          New blocks pay 7.5 UVC, spendable after 100 confirmations.</p>
+        <h3>Solo mining</h3>
+        <p>Run a node and mine with SHA-256 hardware through the same AuxPoW interface. Difficulty
+          follows the network hash rate, so a CPU now rarely finds a block; the simple miner in
+          <a href="https://github.com/StormRulzz/UniVersalCoin/tree/main/contrib/miner"><code>contrib/miner</code></a>
+          is mainly for testing. New blocks pay 7.5 UVC, spendable after 100 confirmations.</p>
       </div>
     </div>
+  </section>
+
+  <section id="developers">
+    <h2>For developers</h2>
+    <table class="facts">
+      <tr><th>Seed node</th><td><code>seed.universalcoin.org.uk</code>, P2P port 9733 (testnet 19733)</td></tr>
+      <tr><th>ElectrumX servers</th><td><code>electrum1.universalcoin.org.uk</code>: TCP 50001, SSL 50002, WSS 50004<br>
+        <code>electrum2.universalcoin.org.uk</code>: TCP 50011, SSL 50012, WSS 50014</td></tr>
+      <tr><th>Supply API</th><td><a href="/api/supply/supply.json"><code>/api/supply/supply.json</code></a> (all figures), plain numbers at
+        <a href="/api/supply/total"><code>/api/supply/total</code></a>, <a href="/api/supply/circulating"><code>/api/supply/circulating</code></a>,
+        <a href="/api/supply/max"><code>/api/supply/max</code></a></td></tr>
+      <tr><th>Explorer API</th><td><a href="/explorer/api/blocks/tip"><code>/explorer/api/</code></a> (btc-rpc-explorer)</td></tr>
+      <tr><th>Address formats</th><td>Bech32 prefix <code>uvc</code> (testnet <code>tuvc</code>); Base58 version bytes 68 (<code>U…</code>), 130 (<code>u…</code>), WIF 196</td></tr>
+      <tr><th>HD wallets</th><td>Coin type 5556 (<code>m/84'/5556'/…</code>), SLIP-0044 registration pending</td></tr>
+      <tr><th>Integration guide</th><td><a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-exchange-integration.md">doc/uvc-exchange-integration.md</a>: node setup, confirmations, supply notes</td></tr>
+    </table>
   </section>
 
   <section id="notice">
@@ -194,6 +212,7 @@
       <p>UniVersalCoin is experimental open-source software provided as is, without warranty.
         UVC has no promised value, is not an investment and is not offered for sale by the project.
         Coins sent to a wrong address or lost with a wallet cannot be recovered. Use it at your own risk.</p>
+      <p>Not related to the "UniversalCoin (UVC)" token on Ethereum Classic or to "UniversalCoin (UNV)" from 2014/2018.</p>
     </div>
   </section>
 </main>

@@ -45,7 +45,7 @@ Windows (PowerShell, in the unzipped folder):
   (leave it open; in a second PowerShell window:)
   .\bin\universalcoin-cli.exe getblockchaininfo
 
-The node finds the network through the seed node 141.227.189.35:9733.
+The node finds the network through seed.universalcoin.org.uk (port 9733).
 Data folders (put universalcoin.conf from this download there if you want it):
   Linux:   ~/.universalcoin
   Windows: %LOCALAPPDATA%\UniVersalCoin
@@ -65,5 +65,5 @@ contrib/miner in the source. Pools: doc/uvc-mining-pools.md.
 Source code, explorer and docs
 ------------------------------
   https://github.com/StormRulzz/UniVersalCoin
-  http://141.227.189.35/
+  https://universalcoin.org.uk/
 License: MIT (COPYING.txt)

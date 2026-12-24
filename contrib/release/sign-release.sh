@@ -6,6 +6,7 @@
 # Writes SHA256SUMS (a checksum per file) and SHA256SUMS.asc (your signature
 # over it) into that folder. gpg asks for your key's passphrase itself.
 # Set UVC_SIGNING_KEY to pick a key if you have more than one.
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 DIR="${1:?usage: sign-release.sh <release folder>}"

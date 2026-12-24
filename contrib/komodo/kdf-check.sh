@@ -6,6 +6,7 @@
 #
 #   cd ~/UniVersalCoin && git pull && bash contrib/komodo/kdf-check.sh
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$HOME/kdf-check"

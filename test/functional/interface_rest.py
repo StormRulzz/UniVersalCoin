@@ -32,7 +32,6 @@ from test_framework.wallet import (
 )
 
 from test_framework.auxpow_testing import mineAuxpowBlock
-from test_framework.messages import BLOCK_HEADER_SIZE
 
 INVALID_PARAM = "abc"
 UNKNOWN_PARAM = "0000000000000000000000000000000000000000000000000000000000000000"

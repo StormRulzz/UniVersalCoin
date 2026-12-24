@@ -21,7 +21,14 @@ Both wallets belong to you. Their passphrases are created here and kept in
 Uses ~/kdf-check/kdf from kdf-check.sh. The five transaction links of a
 finished swap are written to ~/uvc-swap/UVC-<coin>.md for the listing PR.
 """
-import json, os, secrets, signal, subprocess, sys, time, urllib.request
+import json
+import os
+import secrets
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
 
 HOME = os.path.expanduser("~")
 WORK = os.path.join(HOME, "uvc-swap")
@@ -248,7 +255,7 @@ def write_links(swap):
         txid = tx_of(ev[key])
         if coin == "ETH" and not txid.startswith("0x"):
             txid = "0x" + txid
-        lines.append("[%s (%s)](%s%s)  " % (label, coin, base, txid))
+        lines.append("- [%s (%s)](%s%s)" % (label, coin, base, txid))
     path = os.path.join(WORK, "UVC-%s.md" % o)
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")

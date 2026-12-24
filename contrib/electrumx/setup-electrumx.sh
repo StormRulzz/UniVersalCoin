@@ -19,6 +19,7 @@
 # this machine for the Let's Encrypt check (nginx from contrib/explorer if it
 # runs here, otherwise certbot's own standalone server).
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 HOST="${1:-}"
@@ -174,7 +175,7 @@ CACHE_MB=400
 EOF
 chown root:"$APP_USER" "$ENV_FILE"; chmod 640 "$ENV_FILE"
 
-cat > /etc/systemd/system/$SVC.service <<EOF
+cat > "/etc/systemd/system/$SVC.service" <<EOF
 [Unit]
 Description=ElectrumX server for UniVersalCoin ($HOST)
 After=network.target $SERVICE.service

@@ -6,6 +6,7 @@
 #
 # Then commit, push, and on the server: git pull && sudo bash contrib/explorer/nginx-site.sh
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 NEW="${1:-}"
 [[ "$NEW" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: set-download-version.sh vX.Y.Z" >&2; exit 2; }

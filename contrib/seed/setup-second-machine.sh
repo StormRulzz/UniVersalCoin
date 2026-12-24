@@ -25,6 +25,7 @@
 # connection doesn't stop it:  tmux new -s uvc
 # Safe to run again.
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 EX_HOST="${1:-}"

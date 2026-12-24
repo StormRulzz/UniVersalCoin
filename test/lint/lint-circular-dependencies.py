@@ -23,6 +23,20 @@ EXPECTED_CIRCULAR_DEPENDENCIES = (
     "kernel/coinstats -> validation -> kernel/coinstats",
     "versionbits -> versionbits_impl -> versionbits",
 
+    # Merged mining (AuxPoW, from Namecoin): block headers carry an auxpow and
+    # CBlockIndex reads it back from disk.
+    "auxpow -> primitives/block -> auxpow",
+    "chain -> node/blockstorage -> chain",
+    "chain -> node/blockstorage -> pow -> chain",
+    "chain -> node/blockstorage -> validation -> chain",
+    "chain -> node/blockstorage -> validation -> consensus/tx_verify -> chain",
+    "chain -> node/blockstorage -> validation -> deploymentstatus -> chain",
+    "chain -> node/blockstorage -> validation -> kernel/chain -> chain",
+    "chain -> node/blockstorage -> validation -> txmempool -> chain",
+    "chain -> node/blockstorage -> validation -> validationinterface -> chain",
+    "chain -> node/blockstorage -> validation -> versionbits -> chain",
+    "chain -> node/blockstorage -> validation -> versionbits -> versionbits_impl -> chain",
+
     # Temporary, removed in followup https://github.com/bitcoin/bitcoin/pull/24230
     "index/base -> node/context -> net_processing -> index/blockfilterindex -> index/base",
 )

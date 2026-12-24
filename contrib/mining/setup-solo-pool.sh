@@ -14,6 +14,7 @@
 # Tested on a UVC test chain (ckpool solved a block, the node accepted it).
 # Safe to run again.
 
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 CK_REPO="https://bitbucket.org/ckolivas/ckpool.git"

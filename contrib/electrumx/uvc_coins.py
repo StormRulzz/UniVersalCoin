@@ -1,3 +1,4 @@
+# ruff: noqa: F821  (fragment: AuxPowMixin, Coin and lib_tx come from electrumx/lib/coins.py)
 
 # --- UniVersalCoin (UVC) -------------------------------------------------
 # Appended to electrumx/lib/coins.py by contrib/electrumx/setup-electrumx.sh.

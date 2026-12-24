@@ -67,6 +67,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
 
       - name: Functional tests
+        timeout-minutes: 50
         run: build/test/functional/test_runner.py -j "$(nproc)" --combinedlogslen=200 --failfast
 
   lint:

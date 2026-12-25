@@ -85,11 +85,19 @@ cli getblockcount >/dev/null 2>&1 || die "node RPC not answering - check: journa
 echo "Node height: $(cli getblockcount)"
 
 log "ckpool settings and service"
+# ckpool insists on one valid pool address even in solo mode, where it is only
+# used to check coinbase building; every block pays the finder's own address
+# and miners with an invalid username are refused. Without it ckpool tries
+# Bitcoin's donation addresses, finds them invalid on UVC and never starts.
+# This one is provably unspendable (P2WSH of OP_RETURN), so nothing could go there.
+CHECK_ADDRESS="uvc1qrz05qq6tu7senu06nzgkdrhr4dsyn7pd8rrghec0t9h2ktsc27msq2hr87"
+grep -q '"isvalid": true' <<< "$(cli validateaddress "$CHECK_ADDRESS")" || die "check address not valid on this node"
 umask 027
 cat > "$CONF_FILE" <<EOF
 {
 "btcd" : [ { "url" : "127.0.0.1:9732", "auth" : "ckpool", "pass" : "$RPC_PASS", "notify" : false } ],
 "serverurl" : [ "0.0.0.0:$PORT" ],
+"btcaddress" : "$CHECK_ADDRESS",
 "mindiff" : 1,
 "startdiff" : 1024,
 "donation" : 0,

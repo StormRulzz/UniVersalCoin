@@ -83,6 +83,13 @@ edit("app/utils.js", [(
     "\tlet currDifficultyEraTimeDifferential = (coinConfig.targetBlockTimeSeconds - difficultyAdjustmentData.timePerBlock) * difficultyAdjustmentData.blocksLeft;\n"
     "\tif (!Number.isFinite(currDifficultyEraTimeDifferential)) currDifficultyEraTimeDifferential = 0;\n")])
 
+# Hide the homepage "Difficulty Δ" box: it forecasts Bitcoin's 2016-block
+# retarget, and with ASERT there is no epoch to forecast (it showed only an hourglass).
+edit("views/includes/index-network-summary.pug", [
+    ("+ (difficultyAdjustmentData ? 1 : 0))", "+ 0)"),
+    ("\t\tif (difficultyAdjustmentData)\n\t\t\t- let progressPercent", "\t\tif (false)\n\t\t\t- let progressPercent"),
+])
+
 # Node reports /UniVersalCoin:x.y.z/ instead of /Satoshi:x.y.z/.
 edit("app.js", [(
     "var bitcoinCoreVersionRegex = /^.*\\/Satoshi\\:(.*)\\/.*$/;",

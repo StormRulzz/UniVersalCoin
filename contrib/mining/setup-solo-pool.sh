@@ -132,6 +132,51 @@ systemctl enable -q ckpool
 systemctl restart ckpool
 ufw allow $PORT/tcp comment 'UVC solo mining (ckpool)' >/dev/null
 
+log "Public pool status (https://universalcoin.org.uk/api/supply/pool.json)"
+# Every minute, ckpool's own status file is copied to the website as JSON, so
+# the health check (and anyone) can see the pool is alive and how many miners
+# use it. No addresses or IPs are published: only counts and hashrates.
+OUT_DIR=/var/www/uvc-supply
+install -d -m 755 "$OUT_DIR"
+cat > /usr/local/bin/uvc-pool-status <<'PYEOF'
+#!/usr/bin/python3
+import json, os, sys, time
+src, dst = sys.argv[1], sys.argv[2]
+out = {"stratum": "stratum+tcp://universalcoin.org.uk:3333", "updated": int(time.time())}
+try:
+    for line in open(src):
+        line = line.strip()
+        if line:
+            out.update(json.loads(line))
+    out["status"] = "up" if time.time() - out.get("lastupdate", 0) < 300 else "stale"
+except (OSError, ValueError):
+    out["status"] = "down"
+tmp = dst + ".tmp"
+with open(tmp, "w") as f:
+    json.dump(out, f, indent=1)
+os.chmod(tmp, 0o644)
+os.replace(tmp, dst)
+PYEOF
+chmod 755 /usr/local/bin/uvc-pool-status
+cat > /etc/systemd/system/uvc-pool-status.service <<UNIT
+[Unit]
+Description=Publish UVC solo pool status as JSON
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/uvc-pool-status $LOG_DIR/pool/pool.status $OUT_DIR/pool.json
+UNIT
+cat > /etc/systemd/system/uvc-pool-status.timer <<'UNIT'
+[Unit]
+Description=Publish UVC solo pool status every minute
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now uvc-pool-status.timer >/dev/null
+
 log "Checking"
 sleep 8
 systemctl is-active -q ckpool || die "ckpool did not start - see: journalctl -u ckpool -n 50"

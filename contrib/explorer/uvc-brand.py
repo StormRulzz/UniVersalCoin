@@ -75,6 +75,14 @@ edit("app/utils.js", [(
     'let b58prefix = (global.activeBlockchain == "main" ? /^[13].*$/ : /^[2mn].*$/);',
     'let b58prefix = (global.activeBlockchain == "main" ? /^[Uu].*$/ : /^[vQ].*$/);')])
 
+# ASERT retargets every block (difficultyAdjustmentBlockCount = 1), so the
+# "current difficulty epoch" is a single block and its time-per-block is 0/0.
+# Without this guard the next-halving date comes out as "Invalid date".
+edit("app/utils.js", [(
+    "\tlet currDifficultyEraTimeDifferential = (coinConfig.targetBlockTimeSeconds - difficultyAdjustmentData.timePerBlock) * difficultyAdjustmentData.blocksLeft;\n",
+    "\tlet currDifficultyEraTimeDifferential = (coinConfig.targetBlockTimeSeconds - difficultyAdjustmentData.timePerBlock) * difficultyAdjustmentData.blocksLeft;\n"
+    "\tif (!Number.isFinite(currDifficultyEraTimeDifferential)) currDifficultyEraTimeDifferential = 0;\n")])
+
 # Node reports /UniVersalCoin:x.y.z/ instead of /Satoshi:x.y.z/.
 edit("app.js", [(
     "var bitcoinCoreVersionRegex = /^.*\\/Satoshi\\:(.*)\\/.*$/;",

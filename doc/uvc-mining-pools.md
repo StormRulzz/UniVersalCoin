@@ -142,6 +142,19 @@ Open an issue at https://github.com/StormRulzz/UniVersalCoin/issues with your
 pool name, the network you are testing (testnet or mainnet) and any errors
 returned by `createauxblock` or `submitauxblock`.
 
+## Public solo pool (open to anyone)
+
+Any SHA-256 miner (Bitaxe, NerdQaxe, Antminer...) can solo-mine UVC on the
+project's public pool. No sign-up, no fee: a block found by your miner pays the
+full reward straight to your address; the server never holds coins.
+
+    Stratum URL:  stratum+tcp://universalcoin.org.uk:3333
+    User:         your UVC address (uvc1...)
+    Password:     x
+
+Usernames that are not a valid UVC address are refused. Get an address from the
+UniVersalCoin wallet (https://universalcoin.org.uk/downloads/).
+
 ## Solo mining with your own ASIC (Bitaxe and similar)
 
 `contrib/mining/setup-solo-pool.sh` installs ckpool in solo mode next to a UVC

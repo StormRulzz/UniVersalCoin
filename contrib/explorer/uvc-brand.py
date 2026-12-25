@@ -90,6 +90,13 @@ edit("views/includes/index-network-summary.pug", [
     ("\t\tif (difficultyAdjustmentData)\n\t\t\t- let progressPercent", "\t\tif (false)\n\t\t\t- let progressPercent"),
 ])
 
+# Upstream bug: with an empty mempool no fee bucket is found (topIndex stays -1),
+# the summary throws and the request never answers (nginx: "Bad Gateway").
+edit("app/api/coreApi.js", [(
+    "\t\t\tsummary.satoshiPerByteBucketLabels = summary.satoshiPerByteBucketLabels.slice(0, topIndex);\n",
+    "\t\t\tif (topIndex < 0) topIndex = satoshiPerByteBuckets.length;\n"
+    "\t\t\tsummary.satoshiPerByteBucketLabels = summary.satoshiPerByteBucketLabels.slice(0, topIndex);\n")])
+
 # Node reports /UniVersalCoin:x.y.z/ instead of /Satoshi:x.y.z/.
 edit("app.js", [(
     "var bitcoinCoreVersionRegex = /^.*\\/Satoshi\\:(.*)\\/.*$/;",
@@ -104,8 +111,10 @@ edit("views/node-details.pug", [(
 edit("app/config.js", [
     # tools.pug expects five sections, so the slot is kept with a chain-neutral tool.
     ('{name: "Fun", items: [8, 17, 19, 13]},', '{name: "More", items: [14]},'),
+    # RPC Browser/Terminal stay locked (no BTCEXP_BASIC_AUTH_PASSWORD), so don't list them.
+    ('{name: "Technical", items: [15, 6, 7, 1]},', '{name: "Technical", items: [15, 1]},'),
     ("prioritizedToolIdsList: [0, 10, 11, 9, 3, 4, 16, 12, 2, 5, 15, 1, 6, 7, 13, 8],",
-     "prioritizedToolIdsList: [0, 10, 11, 9, 3, 4, 16, 12, 2, 5, 15, 1, 6, 7],"),
+     "prioritizedToolIdsList: [0, 10, 11, 9, 3, 4, 16, 12, 2, 5, 15, 1],"),
 ])
 
 # UVC logo and icons in place of the Bitcoin ones.

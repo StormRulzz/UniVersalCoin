@@ -142,6 +142,17 @@ Open an issue at https://github.com/StormRulzz/UniVersalCoin/issues with your
 pool name, the network you are testing (testnet or mainnet) and any errors
 returned by `createauxblock` or `submitauxblock`.
 
+## Public pools mining UVC
+
+| Pool | Type | How |
+| --- | --- | --- |
+| [Kobold Pool](https://koboldpool.com) (independent) | Merged with BTC, PPLNS or solo | add `uvc=YOUR_UVC_ADDRESS` to the miner password |
+| universalcoin.org.uk:3333 (project) | Solo UVC, no fee | user = your UVC address, password `x` |
+
+Kobold Pool's blocks carry `/Kobold Pool/` in the parent coinbase (first seen
+around height 17,962, 28 Dec 2026). Pools run by others are listed for
+convenience; check their terms yourself.
+
 ## Public solo pool (open to anyone)
 
 Any SHA-256 miner (Bitaxe, NerdQaxe, Antminer...) can solo-mine UVC on the

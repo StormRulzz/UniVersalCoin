@@ -175,15 +175,26 @@
     <h2>Mining</h2>
     <div class="grid2">
       <div class="card">
+        <h3>Public pools</h3>
+        <p><strong>Merged with Bitcoin:</strong> <a href="https://koboldpool.com">Kobold Pool</a>
+          (independent pool): add <code>uvc=YOUR_UVC_ADDRESS</code> to your miner password to earn UVC
+          alongside BTC.</p>
+        <p><strong>Solo UVC (project pool):</strong> <code>stratum+tcp://universalcoin.org.uk:3333</code>,
+          user = your UVC address, password <code>x</code>. No fee; a block you find pays 7.5 UVC
+          straight to your address. <a href="/api/supply/pool.json">Live pool status</a>.</p>
+        <p class="note">Pools run by others are listed for convenience; check their terms yourself.</p>
+      </div>
+      <div class="card">
         <h3>Merged mining for pools</h3>
         <p>UVC uses the same AuxPoW interface as Namecoin (<code>createauxblock</code> /
           <code>submitauxblock</code>), so Bitcoin pools can mine it alongside Bitcoin.
           <a href="https://github.com/StormRulzz/UniVersalCoin/blob/main/doc/uvc-mining-pools.md">Pool guide</a>.</p>
       </div>
       <div class="card">
-        <h3>Solo mining</h3>
-        <p>Run a node and mine with SHA-256 hardware through the same AuxPoW interface. Difficulty
-          follows the network hash rate, so a CPU now rarely finds a block; the simple miner in
+        <h3>Solo mining with your own node</h3>
+        <p>Run a node and mine with SHA-256 hardware through the same AuxPoW interface, or install the
+          solo pool yourself with <code>contrib/mining/setup-solo-pool.sh</code>. Difficulty follows the
+          network hash rate, so a CPU now rarely finds a block; the simple miner in
           <a href="https://github.com/StormRulzz/UniVersalCoin/tree/main/contrib/miner"><code>contrib/miner</code></a>
           is mainly for testing. New blocks pay 7.5 UVC, spendable after 100 confirmations.</p>
       </div>

@@ -67,6 +67,7 @@ change from Bitcoin Core.
 | Circulating supply API | https://universalcoin.org.uk/api/supply/circulating |
 | Max supply API | https://universalcoin.org.uk/api/supply/max |
 | All figures (JSON) | https://universalcoin.org.uk/api/supply/supply.json |
+| Contact email | contact@universalcoin.org.uk |
 | X (Twitter) | https://x.com/UniVersalCoinHQ |
 | Logo | `contrib/media/` in the repository: SVG and PNG at 64-1024 px (200x200 for CoinMarketCap) |
 
@@ -80,8 +81,6 @@ every 10 minutes and can be checked by anyone with `gettxoutsetinfo`.
 
 Listing sites and exchanges will also ask for these, which UVC does not have yet:
 
-- **A project email address** on universalcoin.org.uk (for example
-  `contact@universalcoin.org.uk`), not a personal one.
 - **More community links**: X is set up (@UniVersalCoinHQ); a Discord or
   Telegram group, or a BitcoinTalk announcement thread, helps too.
 - **Merged-mining pools carrying UVC**, so the hash rate (and so the chain's

@@ -69,6 +69,8 @@ change from Bitcoin Core.
 | All figures (JSON) | https://universalcoin.org.uk/api/supply/supply.json |
 | Contact email | contact@universalcoin.org.uk |
 | X (Twitter) | https://x.com/UniVersalCoinHQ |
+| BitcoinTalk | https://bitcointalk.org/index.php?topic=5604863.0 |
+| Telegram | https://t.me/UniVersalCoinUVC |
 | Logo | `contrib/media/` in the repository: SVG and PNG at 64-1024 px (200x200 for CoinMarketCap) |
 
 ### How circulating supply is counted
@@ -81,8 +83,6 @@ every 10 minutes and can be checked by anyone with `gettxoutsetinfo`.
 
 Listing sites and exchanges will also ask for these, which UVC does not have yet:
 
-- **More community links**: X is set up (@UniVersalCoinHQ); a Discord or
-  Telegram group, or a BitcoinTalk announcement thread, helps too.
 - **Merged-mining pools carrying UVC**, so the hash rate (and so the chain's
   security) is more than one CPU miner. Exchanges check this.
 - **Trading on at least one exchange tracked by the listing site** with real

@@ -29,7 +29,7 @@ Links
 
 - **Download the wallet app (Windows installer, Linux) and source, signed:**
   https://universalcoin.org.uk/downloads/v1.3.1/
-- X: [@UniVersalCoinHQ](https://x.com/UniVersalCoinHQ)
+- X: [@UniVersalCoinHQ](https://x.com/UniVersalCoinHQ)  ·  BitcoinTalk: [announcement thread](https://bitcointalk.org/index.php?topic=5604863.0)
 - Website: https://universalcoin.org.uk/  ·  Explorer: https://universalcoin.org.uk/explorer/
 - For exchanges and listing sites: [doc/uvc-exchange-integration.md](doc/uvc-exchange-integration.md), [doc/uvc-listing-info.md](doc/uvc-listing-info.md)
 - Mining pools: [doc/uvc-mining-pools.md](doc/uvc-mining-pools.md)
